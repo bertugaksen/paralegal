@@ -6,23 +6,6 @@
 
 Hiçbir veri internete yüklenmez, sunucuya gönderilmez veya telemetri toplanmaz. Tüm işlemler doğrudan avukatın kendi bilgisayarında gerçekleşir.
 
----
-
-## 🚀 Hızlı Başlangıç (Windows)
-
-Programı çalıştırmak için **iki yöntem** kullanabilirsiniz:
-
-### 1. Yöntem: Tek Tıkla Başlatma (Önerilen)
-Proje klasöründeki [**`Paralegal.bat`**](file:///C:/Users/Hp/Desktop/yaz%C4%B1l%C4%B1m%20falan/Paralegal/Paralegal.bat) dosyasına çift tıklayın. Program otomatik olarak açılacaktır.
-
-### 2. Yöntem: Terminal / Komut Satırından Başlatma
-```powershell
-cd "C:\Users\Hp\Desktop\yazılım falan\Paralegal"
-python run_paralegal.py
-```
-
----
-
 ## 🛠️ Temel Modüller ve Özellikler
 
 ### 1. 🛡️ KVKK Otomatik Tespiti ve Anonimleştirme (Redactor)
@@ -44,16 +27,6 @@ python run_paralegal.py
 - **Başlık Satırını Yineleme (Repeat Header Rows):** Sayfalarca süren tablolarda sütun başlıklarını her sayfada otomatik yeniler.
 - **Çok Sayfalı TIFF Desteği:** Mahkeme taramalarında sıkça karşılaşılan çok sayfalı TIFF dosyalarını tek bir PDF belgesine dönüştürür.
 - **Toplu & Hibrit Birleştirme:** Birden fazla görseli ve Excel tablosunu tek bir UYAP uyumlu A4 PDF belgesinde birleştirir veya ayrı ayrı PDF yapar.
-
----
-
-## 🎨 Avukados Tasarım Standartları
-
-- **Tipografi:** Muller yazı tipi ailesi (Regular, Medium, Bold).
-- **Renk Paleti:** Sıcak kağıt krem (`#f6f5f1`), temiz beyaz kartlar (`#ffffff`) ve derin kömür (`#101012`) karanlık modu.
-- **Ergonomi:** Gözü yormayan geniş boşluklar, kafa karıştırmayan sade üst navigasyon ve dokunsal (*Neo-Brutalist*) eylem butonları.
-
----
 
 ## 🧪 Testleri Çalıştırma
 
