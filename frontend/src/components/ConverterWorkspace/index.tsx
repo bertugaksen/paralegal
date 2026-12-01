@@ -25,7 +25,16 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { api } from '../../api';
 import { isWebMode } from '../../services/environment';
-import { convertImagesToPdfClientSide, downloadBlob, formatBytes, isSupportedImageFile } from '../../services/clientPdfEngine';
+import {
+  convertImagesToPdfClientSide,
+  downloadBlob,
+  formatBytes,
+  inspectFiles,
+  InspectionResult,
+  isDesktopOnlyDocument,
+  isOutlookEmailFile,
+  isSupportedImageFile
+} from '../../services/clientPdfEngine';
 import { DesktopUpsellModal } from '../DesktopUpsellModal';
 import { useToast } from '../../context/ToastContext';
 
@@ -51,6 +60,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
   const [clientThumbnails, setClientThumbnails] = useState<Record<string, string>>({});
   const clientThumbnailsRef = React.useRef<Record<string, string>>({});
   const [showUpsellModal, setShowUpsellModal] = useState<boolean>(false);
+  const [clientInspection, setClientInspection] = useState<InspectionResult | null>(null);
 
   // Dosya Boyutları Önbelleği
   const [fileSizes, setFileSizes] = useState<Record<string, { size_bytes: number; size_formatted: string }>>({});
@@ -215,12 +225,10 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
 
   // Web ortamında seçilen dosyaları işleme
   const handleProcessClientFiles = async (files: File[]) => {
-    const hasOfficeOrMsg = files.some((f) => {
-      const lower = f.name.toLowerCase();
-      return lower.endsWith('.msg') || lower.endsWith('.eml') || lower.endsWith('.docx') || lower.endsWith('.xlsx');
-    });
+    const hasOfficeOrMsg = files.some((f) => isOutlookEmailFile(f) || isDesktopOnlyDocument(f));
 
     if (hasOfficeOrMsg) {
+      setClientInspection(null);
       setShowUpsellModal(true);
     }
 
@@ -349,13 +357,35 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
       setIsConverting(true);
       setResultMessage(null);
       try {
-        const result = await convertImagesToPdfClientSide(imageFiles);
-        downloadBlob(result.blob, result.filename);
-        setResultMessage({
-          success: true,
-          text: `${imageFiles.length} adet görsel başarıyla UYAP PDF formatına dönüştürüldü ve indirildi.`,
-          files: [result.filename],
-        });
+        const inspection = await inspectFiles(imageFiles);
+        if (inspection.exceedsLimit) {
+          setClientInspection(inspection);
+          setShowUpsellModal(true);
+          return;
+        }
+
+        if (combineIntoOne) {
+          const result = await convertImagesToPdfClientSide(imageFiles, undefined, rotations);
+          downloadBlob(result.blob, result.filename);
+          setResultMessage({
+            success: true,
+            text: `${imageFiles.length} adet görsel başarıyla UYAP PDF formatına dönüştürüldü ve indirildi.`,
+            files: [result.filename],
+          });
+        } else {
+          const generatedFiles: string[] = [];
+          for (const imgFile of imageFiles) {
+            const stem = imgFile.name.replace(/\.[^/.]+$/, '');
+            const singleResult = await convertImagesToPdfClientSide([imgFile], `${stem}.pdf`, rotations);
+            downloadBlob(singleResult.blob, singleResult.filename);
+            generatedFiles.push(singleResult.filename);
+          }
+          setResultMessage({
+            success: true,
+            text: `${imageFiles.length} adet görsel ayrı ayrı UYAP PDF olarak dönüştürüldü ve indirildi.`,
+            files: generatedFiles,
+          });
+        }
         toast.success('Dönüştürme tamamlandı ve indirildi.');
       } catch (err: any) {
         setResultMessage({
@@ -1063,7 +1093,11 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
       {/* Web Ortamında Masaüstü Yükseltme Modalı */}
       <DesktopUpsellModal
         isOpen={showUpsellModal}
-        onClose={() => setShowUpsellModal(false)}
+        onClose={() => {
+          setShowUpsellModal(false);
+          setClientInspection(null);
+        }}
+        inspection={clientInspection}
         title="Masaüstü Sürümü Gereklidir"
         subtitle="Ofis & E-Posta Dönüştürme Bildirimi"
         customMessage="Word (.docx), Excel (.xlsx) ve Outlook (.msg) dönüştürme motoru sistem düzeyinde yerel masaüstü dönüştürücü çekirdeği gerektirdiğinden yalnızca Masaüstü uygulamasında çalışmaktadır."

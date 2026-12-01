@@ -308,7 +308,13 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
   };
 
   const removeFile = (idx: number) => {
-    setSelectedPaths((prev) => prev.filter((_, i) => i !== idx));
+    setSelectedPaths((prev) => {
+      const target = prev[idx];
+      if (target) {
+        clientFilesMap.current.delete(target);
+      }
+      return prev.filter((_, i) => i !== idx);
+    });
   };
 
   // Klasör seçimi
@@ -553,6 +559,7 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
                   onClick={() => {
                     setSelectedPaths([]);
                     setPdfInfos({});
+                    clientFilesMap.current.clear();
                   }}
                   className="brutal-btn h-8 px-3 bg-[#F4EFEA] text-red-600 border-red-600 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-red-600 hover:text-white whitespace-nowrap"
                 >
@@ -576,19 +583,24 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
                 </span>
               </div>
 
-              <label className="flex items-start gap-3 cursor-pointer group select-none">
+              <label className={`flex items-start gap-3 select-none ${isWebMode() ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer group'}`}>
                 <input
                   type="checkbox"
-                  checked={addBookmarks}
+                  checked={isWebMode() ? false : addBookmarks}
+                  disabled={isWebMode()}
                   onChange={(e) => setAddBookmarks(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-[#1E3A8A] rounded-none cursor-pointer"
+                  className="mt-0.5 w-4 h-4 accent-[#1E3A8A] rounded-none cursor-pointer disabled:cursor-not-allowed"
                 />
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-[#121316] group-hover:text-[#1E3A8A] transition-colors">
-                    Otomatik İçindekiler / Yer İmleri (Bookmarks Fihristi) Oluştur
+                    {isWebMode()
+                      ? 'Otomatik İçindekiler / Yer İmleri (Masaüstü Sürümüne Özel)'
+                      : 'Otomatik İçindekiler / Yer İmleri (Bookmarks Fihristi) Oluştur'}
                   </span>
                   <span className="text-[11px] text-[#575A65] font-medium leading-relaxed">
-                    Her belgenin dosya adını hiyerarşik yer imi olarak kaydeder. PDF açıldığında mahkeme heyeti veya avukatlar sol fihristten belgelere anında tıklar.
+                    {isWebMode()
+                      ? 'Tarayıcı sürümünde belgeler sırayla birleştirilir; tıklanabilir fihrist (bookmarks) ağacı masaüstü çekirdeğinde oluşturulur.'
+                      : 'Her belgenin dosya adını hiyerarşik yer imi olarak kaydeder. PDF açıldığında mahkeme heyeti veya avukatlar sol fihristten belgelere anında tıklar.'}
                   </span>
                 </div>
               </label>
@@ -825,7 +837,9 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
               </h3>
 
               <p className="text-xs text-[#575A65] mb-4 font-medium">
-                Tüm belgeler seçtiğiniz sırada, tıklanabilir yer imleriyle ve UYAP uyumlu formatta tek bir dosyada birleştirildi.
+                {isWebMode()
+                  ? 'Tüm belgeler seçtiğiniz sırada tek bir PDF dosyasında birleştirildi.'
+                  : 'Tüm belgeler seçtiğiniz sırada, tıklanabilir yer imleriyle ve UYAP uyumlu formatta tek bir dosyada birleştirildi.'}
               </p>
 
               {/* Bilgi Kutusu */}

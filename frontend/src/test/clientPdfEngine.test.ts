@@ -7,6 +7,7 @@ import {
   inspectFiles,
   downloadBlob,
   isOutlookEmailFile,
+  isDesktopOnlyDocument,
   isPdfFile,
   isSupportedImageFile,
   formatBytes,
@@ -281,4 +282,25 @@ test('downloadBlob: Simulates browser download, anchor click, and URL revocation
     URL.createObjectURL = originalCreateObjectURL;
     URL.revokeObjectURL = originalRevokeObjectURL;
   }
+});
+
+test('inspectFiles: Flags Office and TIFF desktop-only documents with exceedsLimit', async () => {
+  assert.equal(isDesktopOnlyDocument('dilekce.docx'), true);
+  assert.equal(isDesktopOnlyDocument('hesap.xlsx'), true);
+  assert.equal(isDesktopOnlyDocument('tarama.tiff'), true);
+  assert.equal(isDesktopOnlyDocument('foto.png'), false);
+
+  const docxFile = new File(['dummy'], 'dava_dilekcesi.docx', {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  });
+  const result = await inspectFiles([docxFile]);
+  assert.equal(result.exceedsLimit, true);
+  assert.ok(result.reasons.some((r) => r.includes('Word, Excel, TIFF')));
+});
+
+test('convertImagesToPdfClientSide: Applies per-file page rotation', async () => {
+  const pngFile = new File([MINIMAL_PNG_BYTES], 'rotated.png', { type: 'image/png' });
+  const res = await convertImagesToPdfClientSide([pngFile], 'rotated.pdf', { 'rotated.png': 90 });
+  const loaded = await PDFDocument.load(await res.blob.arrayBuffer());
+  assert.equal(loaded.getPage(0).getRotation().angle, 90);
 });

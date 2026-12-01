@@ -4,7 +4,7 @@
  * threshold inspection (UYAP 10 MB / 10 page limit), and memory-safe downloads.
  */
 
-import { PDFDocument, PageSizes } from 'pdf-lib';
+import { PDFDocument, PageSizes, degrees } from 'pdf-lib';
 
 // Limits defined for pure client-side processing & UYAP compliance
 export const MAX_CLIENT_PAGES = 10;
@@ -32,6 +32,20 @@ export function isOutlookEmailFile(file: File | string): boolean {
   const name = typeof file === 'string' ? file : file.name;
   const lowerName = name.toLowerCase();
   return lowerName.endsWith('.msg') || lowerName.endsWith('.eml');
+}
+
+/**
+ * Checks whether a given filename or File object requires the Desktop Python/Office engine
+ * (Word, Excel, TIFF, BMP, WebP, or Outlook archives).
+ */
+export function isDesktopOnlyDocument(file: File | string): boolean {
+  const name = typeof file === 'string' ? file : file.name;
+  const lower = name.toLowerCase();
+  return [
+    '.docx', '.doc', '.xlsx', '.xls',
+    '.tif', '.tiff', '.bmp', '.webp',
+    '.pst', '.ost', '.mbox', '.oft',
+  ].some((ext) => lower.endsWith(ext));
 }
 
 /**
@@ -143,7 +157,8 @@ export async function mergePdfsClientSide(
  */
 export async function convertImagesToPdfClientSide(
   files: File[],
-  customFilename?: string
+  customFilename?: string,
+  rotations?: Record<string, number>
 ): Promise<PdfOperationResult> {
   if (!files || files.length === 0) {
     throw new Error('Dönüştürme işlemi için en az bir görsel dosyası seçilmelidir.');
@@ -226,6 +241,11 @@ export async function convertImagesToPdfClientSide(
       width: renderWidth,
       height: renderHeight,
     });
+    const rawRot = rotations?.[file.name] || 0;
+    const normalizedRot = ((rawRot % 360) + 360) % 360;
+    if (normalizedRot !== 0) {
+      page.setRotation(degrees(normalizedRot));
+    }
   }
 
   const totalPages = pdfDoc.getPageCount();
@@ -257,14 +277,17 @@ export async function inspectFiles(files: File[]): Promise<InspectionResult> {
   let totalPages = 0;
   let totalSizeBytes = 0;
   let hasMsgFile = false;
+  let hasDesktopOnlyFile = false;
   const reasons: string[] = [];
 
   for (const file of files) {
     totalSizeBytes += file.size;
 
-    // 1. Outlook mail check (.msg / .eml)
+    // 1. Outlook mail check (.msg / .eml) & desktop-only office/archive check
     if (isOutlookEmailFile(file)) {
       hasMsgFile = true;
+    } else if (isDesktopOnlyDocument(file)) {
+      hasDesktopOnlyFile = true;
     }
 
     // 2. Page count calculation
@@ -299,6 +322,12 @@ export async function inspectFiles(files: File[]): Promise<InspectionResult> {
     );
   }
 
+  if (hasDesktopOnlyFile) {
+    reasons.push(
+      'Yüklenen belgeler arasında Word, Excel, TIFF veya e-posta arşivi bulunmaktadır. Bu formatların UYAP uyumlu PDF dönüşümü için Paralegal Masaüstü Sürümü gerekmektedir.'
+    );
+  }
+
   const exceedsPageLimit = totalPages > MAX_CLIENT_PAGES;
   if (exceedsPageLimit) {
     reasons.push(
@@ -315,7 +344,7 @@ export async function inspectFiles(files: File[]): Promise<InspectionResult> {
     );
   }
 
-  const exceedsLimit = exceedsPageLimit || exceedsSizeLimit || hasMsgFile;
+  const exceedsLimit = exceedsPageLimit || exceedsSizeLimit || hasMsgFile || hasDesktopOnlyFile;
 
   return {
     totalPages,
