@@ -130,6 +130,8 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
 
   // Seçilen PDF'lerin bilgilerini (sayfa sayısı, boyut) çek
   useEffect(() => {
+    if (isWebMode()) return;
+
     const fetchInfos = async () => {
       const missingPaths = selectedPaths.filter((p) => !pdfInfos[p]);
       if (missingPaths.length === 0) return;
@@ -753,21 +755,30 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
       {selectedPaths.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF] border-t-2 border-[#121316] p-4 brutal-shadow">
           <div className="max-w-5xl xl:max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
-            {/* Sol: Hedef Klasör */}
+            {/* Sol: Hedef Klasör (Masaüstü) veya Yerel Bilgi (Web) */}
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleChooseOutputDir}
-                className="brutal-btn px-3 py-2 bg-[#F4EFEA] text-[#121316] text-xs font-bold flex items-center gap-1.5 hover:bg-[#121316] hover:text-white"
-              >
-                <FolderOpen className="w-4 h-4" />
-                <span>Kayıt Klasörü: {outputDir ? 'Özel' : 'Kaynak Dizin'}</span>
-              </button>
+              {!isWebMode() ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleChooseOutputDir}
+                    className="brutal-btn px-3 py-2 bg-[#F4EFEA] text-[#121316] text-xs font-bold flex items-center gap-1.5 hover:bg-[#121316] hover:text-white"
+                  >
+                    <FolderOpen className="w-4 h-4" />
+                    <span>Kayıt Klasörü: {outputDir ? 'Özel' : 'Kaynak Dizin'}</span>
+                  </button>
 
-              {outputDir && (
-                <span className="text-[11px] font-mono text-[#575A65] truncate max-w-xs" title={outputDir}>
-                  {outputDir}
-                </span>
+                  {outputDir && (
+                    <span className="text-[11px] font-mono text-[#575A65] truncate max-w-xs" title={outputDir}>
+                      {outputDir}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <div className="text-xs font-bold text-[#575A65] flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-[#1E3A8A]" />
+                  <span>Tarayıcı Belleğinde İşlenir (%100 Çevrimdışı)</span>
+                </div>
               )}
             </div>
 

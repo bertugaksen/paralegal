@@ -48,11 +48,23 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const clientFilesMap = React.useRef<Map<string, File>>(new Map());
+  const [clientThumbnails, setClientThumbnails] = useState<Record<string, string>>({});
+  const clientThumbnailsRef = React.useRef<Record<string, string>>({});
   const [showUpsellModal, setShowUpsellModal] = useState<boolean>(false);
 
   // Dosya Boyutları Önbelleği
   const [fileSizes, setFileSizes] = useState<Record<string, { size_bytes: number; size_formatted: string }>>({});
   const [isLoadingSizes, setIsLoadingSizes] = useState<boolean>(false);
+
+  useEffect(() => {
+    clientThumbnailsRef.current = clientThumbnails;
+  }, [clientThumbnails]);
+
+  useEffect(() => {
+    return () => {
+      (Object.values(clientThumbnailsRef.current) as string[]).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   const SUPPORTED_CONVERTER_EXTENSIONS = [
     '.docx', '.doc', '.xlsx', '.xls',
@@ -95,6 +107,11 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
     if (!files || files.length === 0) return;
 
     const rawFiles = Array.from(files) as File[];
+    if (isWebMode()) {
+      await handleProcessClientFiles(rawFiles);
+      return;
+    }
+
     const validFiles = rawFiles.filter((f) => {
       const lower = f.name.toLowerCase();
       return SUPPORTED_CONVERTER_EXTENSIONS.some((ext) => lower.endsWith(ext));
@@ -142,6 +159,9 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
   useEffect(() => {
     if (selectedPaths.length === 0) {
       setFileSizes({});
+      return;
+    }
+    if (isWebMode()) {
       return;
     }
 
@@ -210,8 +230,22 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
       return;
     }
 
+    const newSizes: Record<string, { size_bytes: number; size_formatted: string }> = {};
+    const newThumbs: Record<string, string> = {};
     for (const f of validImages) {
       clientFilesMap.current.set(f.name, f);
+      newSizes[f.name] = {
+        size_bytes: f.size,
+        size_formatted: formatBytes(f.size),
+      };
+      if (!clientThumbnailsRef.current[f.name]) {
+        newThumbs[f.name] = URL.createObjectURL(f);
+      }
+    }
+
+    setFileSizes((prev) => ({ ...prev, ...newSizes }));
+    if (Object.keys(newThumbs).length > 0) {
+      setClientThumbnails((prev) => ({ ...prev, ...newThumbs }));
     }
 
     setSelectedPaths((prev) => {
@@ -251,6 +285,18 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
       delete copy[target];
       return copy;
     });
+    if (target) {
+      clientFilesMap.current.delete(target);
+      const url = clientThumbnailsRef.current[target];
+      if (url) {
+        URL.revokeObjectURL(url);
+        setClientThumbnails((prev) => {
+          const copy = { ...prev };
+          delete copy[target];
+          return copy;
+        });
+      }
+    }
   };
 
   // Sıralamayı Yukarı Taşı
@@ -423,6 +469,9 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
               onClick={() => {
                 setSelectedPaths([]);
                 setRotations({});
+                clientFilesMap.current.clear();
+                (Object.values(clientThumbnailsRef.current) as string[]).forEach((url) => URL.revokeObjectURL(url));
+                setClientThumbnails({});
               }}
               className="text-xs font-bold text-[#575A65] hover:text-[#121316] flex items-center gap-1 underline"
             >
@@ -512,7 +561,8 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
               </div>
             </div>
 
-            {/* Kayıt Klasörü Seçim Kartı */}
+            {/* Kayıt Klasörü Seçim Kartı (Yalnızca Masaüstü Sürümünde) */}
+            {!isWebMode() && (
             <div className="brutal-card p-4 bg-[#FFFFFF] border-2 border-[#121316] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-9 h-9 bg-[#F4EFEA] border-2 border-[#121316] flex items-center justify-center shrink-0">
@@ -559,6 +609,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                 )}
               </div>
             </div>
+            )}
 
             {/* Excel Configuration Panel (Visible when Excel files exist in queue) */}
             {hasExcelFiles && (
@@ -757,6 +808,18 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                             <FileSpreadsheet className="w-6 h-6 text-[#1E3A8A]" />
                           ) : isEmail ? (
                             <Mail className="w-6 h-6 text-[#1E3A8A]" />
+                          ) : isWebMode() ? (
+                            clientThumbnails[filePath] ? (
+                              <img
+                                src={clientThumbnails[filePath]}
+                                alt={fileName}
+                                style={{ transform: `rotate(${rot}deg)` }}
+                                className="w-full h-full object-cover pointer-events-none transition-transform duration-150"
+                                draggable={false}
+                              />
+                            ) : (
+                              <FileImage className="w-6 h-6 text-[#1E3A8A]" />
+                            )
                           ) : (
                             <img
                               src={api.getImageThumbnailUrl(filePath, rot)}
@@ -973,13 +1036,15 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                               className="text-xs font-mono bg-[#F4EFEA] border border-[#121316] px-2.5 py-1.5 select-all flex items-center justify-between gap-2"
                             >
                               <span className="truncate">{f}</span>
-                              <button
-                                type="button"
-                                onClick={() => api.openDirectory(f)}
-                                className="text-[11px] text-[#1E3A8A] hover:underline font-sans font-bold shrink-0"
-                              >
-                                Konumu Aç
-                              </button>
+                              {!isWebMode() && (
+                                <button
+                                  type="button"
+                                  onClick={() => api.openDirectory(f)}
+                                  className="text-[11px] text-[#1E3A8A] hover:underline font-sans font-bold shrink-0"
+                                >
+                                  Konumu Aç
+                                </button>
+                              )}
                             </div>
                           ))}
                         </div>

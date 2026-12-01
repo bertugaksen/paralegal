@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "test": "node scripts/run-tests.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.546.0",
