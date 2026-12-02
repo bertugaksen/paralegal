@@ -74,7 +74,11 @@ class ImageConverter:
             if output_dir:
                 os.makedirs(output_dir, exist_ok=True)
 
-        pages: List[Image.Image] = []
+        import io
+        import pymupdf as fitz
+
+        pdf_doc = fitz.open()
+        frame_count = 0
         try:
             with Image.open(input_path) as img:
                 total_frames = getattr(img, "n_frames", 1)
@@ -84,22 +88,22 @@ class ImageConverter:
                         progress_callback(idx + 1, total_frames, f"Sayfa {idx + 1}/{total_frames} işleniyor...")
 
                     rgb_page = cls._normalize_frame(frame, rotation=rotation)
-                    pages.append(rgb_page)
+                    try:
+                        w_px, h_px = rgb_page.size
+                        w_pt = w_px * 72.0 / 100.0
+                        h_pt = h_px * 72.0 / 100.0
+                        buf = io.BytesIO()
+                        rgb_page.save(buf, format="JPEG", quality=92)
+                        page = pdf_doc.new_page(width=w_pt, height=h_pt)
+                        page.insert_image(fitz.Rect(0, 0, w_pt, h_pt), stream=buf.getvalue())
+                        frame_count += 1
+                    finally:
+                        rgb_page.close()
 
-            if not pages:
+            if frame_count == 0:
                 raise RuntimeError(f"Görselden hiçbir sayfa okunamadı: {input_path}")
 
-            first_page = pages[0]
-            other_pages = pages[1:] if len(pages) > 1 else []
-
-            first_page.save(
-                output_path,
-                "PDF",
-                resolution=100.0,
-                save_all=True,
-                append_images=other_pages,
-                quality=92,
-            )
+            pdf_doc.save(output_path, garbage=4, deflate=True)
 
             # UYAP 10 MB Dosya Boyutu Koruması
             try:
@@ -111,13 +115,7 @@ class ImageConverter:
             return output_path
 
         finally:
-            # Tüm sayfa nesnelerini bellekten derhal serbest bırak
-            for p in pages:
-                try:
-                    p.close()
-                except Exception:
-                    pass
-            pages.clear()
+            pdf_doc.close()
             gc.collect()
 
     @classmethod

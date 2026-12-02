@@ -1,10 +1,20 @@
-import os
+import base64
 import io
+import os
+import shutil
+import threading
+import time
 import urllib.parse
+import uuid
+from collections import OrderedDict
 from pathlib import Path
-from typing import Callable, Dict, Any
+from typing import Any, Callable, Dict, Tuple
 
 import pymupdf as fitz
+
+_PAGE_IMAGE_CACHE: "OrderedDict[Tuple[str, int, int, int], bytes]" = OrderedDict()
+_PAGE_IMAGE_CACHE_LOCK = threading.Lock()
+_MAX_PAGE_CACHE_ENTRIES = 64
 from core.converter import ImageConverter
 from core.excel_converter import ExcelConverter
 from core.word_converter import WordConverter
@@ -38,17 +48,37 @@ class RouteHandler:
             return
 
         try:
-            doc = fitz.open(pdf_path)
-            if page_num < 0 or page_num >= len(doc):
-                doc.close()
-                self.server._send_json({"error": "Geçersiz sayfa numarası"}, 400)
-                return
+            abs_path = os.path.abspath(pdf_path)
+            mtime_ns = os.stat(abs_path).st_mtime_ns
+            cache_key = (abs_path, mtime_ns, page_num, dpi)
 
-            page = doc[page_num]
-            pix = page.get_pixmap(dpi=dpi, alpha=False)
-            img_bytes = pix.tobytes("jpeg")
-            doc.close()
-            del pix
+            with _PAGE_IMAGE_CACHE_LOCK:
+                cached = _PAGE_IMAGE_CACHE.get(cache_key)
+                if cached is not None:
+                    _PAGE_IMAGE_CACHE.move_to_end(cache_key)
+                    img_bytes = cached
+                else:
+                    img_bytes = None
+
+            if img_bytes is None:
+                doc = fitz.open(abs_path)
+                try:
+                    if page_num < 0 or page_num >= len(doc):
+                        self.server._send_json({"error": "Geçersiz sayfa numarası"}, 400)
+                        return
+
+                    page = doc[page_num]
+                    pix = page.get_pixmap(dpi=dpi, alpha=False)
+                    img_bytes = pix.tobytes("jpeg")
+                    del pix
+                finally:
+                    doc.close()
+
+                with _PAGE_IMAGE_CACHE_LOCK:
+                    _PAGE_IMAGE_CACHE[cache_key] = img_bytes
+                    _PAGE_IMAGE_CACHE.move_to_end(cache_key)
+                    while len(_PAGE_IMAGE_CACHE) > _MAX_PAGE_CACHE_ENTRIES:
+                        _PAGE_IMAGE_CACHE.popitem(last=False)
 
             self.server.send_response(200)
             self.server.send_header("Content-Type", "image/jpeg")

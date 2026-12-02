@@ -249,8 +249,10 @@ class WordConverter:
                 if progress_callback:
                     progress_callback(2, 3, "LibreOffice motoru ile PDF çiziliyor...")
 
+                lo_profile = (Path(temp_dir) / "lo_profile").as_uri()
                 cmd = [
                     soffice_bin,
+                    f"-env:UserInstallation={lo_profile}",
                     "--headless",
                     "--convert-to",
                     "pdf",

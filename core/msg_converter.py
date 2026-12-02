@@ -928,8 +928,10 @@ img {{
             with open(temp_html, "w", encoding="utf-8") as f:
                 f.write(html_content)
 
+            lo_profile = (Path(temp_dir) / "lo_profile").as_uri()
             cmd = [
                 soffice,
+                f"-env:UserInstallation={lo_profile}",
                 "--headless",
                 "--convert-to", "pdf",
                 "--outdir", temp_dir,
