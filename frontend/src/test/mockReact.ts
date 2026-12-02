@@ -134,6 +134,14 @@ export function useEffect(effect: () => void | (() => void), deps?: any[]): void
   }
 }
 
-// Re-export everything else from actual React
+// Re-export common React members without `export *` (incompatible with `export = React` in strict mode)
+export const {
+  createElement,
+  Fragment,
+  StrictMode,
+  memo,
+  forwardRef,
+  createContext,
+  useContext,
+} = ActualReact;
 export default ActualReact;
-export * from 'react';

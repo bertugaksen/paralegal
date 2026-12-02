@@ -9,13 +9,18 @@ export function isWebMode(): boolean {
 }
 
 let _isBackendReachable: boolean | null = null;
+let _lastFailedCheckAt = 0;
+const FAILURE_RETRY_TTL_MS = 3000;
 
 export async function isBackendAvailable(): Promise<boolean> {
   if (isWebMode()) {
     return false;
   }
-  if (_isBackendReachable !== null) {
-    return _isBackendReachable;
+  if (_isBackendReachable === true) {
+    return true;
+  }
+  if (_isBackendReachable === false && Date.now() - _lastFailedCheckAt < FAILURE_RETRY_TTL_MS) {
+    return false;
   }
 
   try {
@@ -24,10 +29,16 @@ export async function isBackendAvailable(): Promise<boolean> {
     const base = window.location.port === '3000' ? 'http://127.0.0.1:52410' : '';
     const res = await fetch(`${base}/api/health`, { signal: controller.signal });
     clearTimeout(timer);
-    _isBackendReachable = res.ok;
-    return res.ok;
+    if (res.ok) {
+      _isBackendReachable = true;
+      return true;
+    }
+    _isBackendReachable = false;
+    _lastFailedCheckAt = Date.now();
+    return false;
   } catch {
     _isBackendReachable = false;
+    _lastFailedCheckAt = Date.now();
     return false;
   }
 }
