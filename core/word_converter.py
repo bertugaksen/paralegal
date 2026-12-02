@@ -18,6 +18,8 @@ import subprocess
 from pathlib import Path
 from typing import Optional, Callable
 
+from core.utils import find_libreoffice as _shared_find_libreoffice, register_turkish_reportlab_font
+
 try:
     import pythoncom
     import win32com.client
@@ -80,24 +82,7 @@ class WordConverter:
     @classmethod
     def find_libreoffice(cls) -> Optional[str]:
         """Sistemde kurulu LibreOffice (soffice) çalıştırılabilir dosyasını bulur."""
-        # 1. PATH kontrolü
-        for cmd_name in ("soffice", "libreoffice"):
-            found = shutil.which(cmd_name)
-            if found and os.path.exists(found):
-                return found
-
-        # 2. Windows Standart Kurulum Yolları
-        windows_paths = [
-            r"C:\Program Files\LibreOffice\program\soffice.exe",
-            r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
-            r"C:\Program Files\LibreOffice\program\soffice.com",
-            os.path.expandvars(r"%LOCALAPPDATA%\Programs\LibreOffice\program\soffice.exe"),
-        ]
-        for p in windows_paths:
-            if os.path.exists(p):
-                return p
-
-        return None
+        return _shared_find_libreoffice()
 
     @classmethod
     def _convert_via_ms_word(cls, input_path: str, output_path: str) -> str:
@@ -335,8 +320,10 @@ class WordConverter:
             bottomMargin=54,
         )
 
+        reg_font, bold_font = register_turkish_reportlab_font()
         styles = getSampleStyleSheet()
         normal_style = styles["Normal"]
+        normal_style.fontName = reg_font
         normal_style.fontSize = 11
         normal_style.leading = 14
         normal_style.textColor = colors.HexColor("#121316")
@@ -346,7 +333,7 @@ class WordConverter:
             parent=styles["Heading1"],
             fontSize=14,
             leading=18,
-            fontName="Helvetica-Bold",
+            fontName=bold_font,
             textColor=colors.HexColor("#121316"),
             spaceAfter=8,
         )

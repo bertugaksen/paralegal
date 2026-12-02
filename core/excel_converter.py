@@ -20,6 +20,8 @@ import subprocess
 from pathlib import Path
 from typing import Dict, Any, Optional, List, Callable
 
+from core.utils import find_libreoffice as _shared_find_libreoffice, register_turkish_reportlab_font
+
 try:
     import openpyxl
     HAS_OPENPYXL = True
@@ -49,24 +51,7 @@ class ExcelConverter:
     @classmethod
     def find_libreoffice(cls) -> Optional[str]:
         """Sistemde kurulu LibreOffice (soffice) çalıştırılabilir dosyasını bulur."""
-        # 1. PATH kontrolü
-        for cmd_name in ("soffice", "libreoffice"):
-            found = shutil.which(cmd_name)
-            if found and os.path.exists(found):
-                return found
-
-        # 2. Windows Standart Kurulum Yolları
-        windows_paths = [
-            r"C:\Program Files\LibreOffice\program\soffice.exe",
-            r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
-            r"C:\Program Files\LibreOffice\program\soffice.com",
-            os.path.expandvars(r"%LOCALAPPDATA%\Programs\LibreOffice\program\soffice.exe"),
-        ]
-        for p in windows_paths:
-            if os.path.exists(p):
-                return p
-
-        return None
+        return _shared_find_libreoffice()
 
     @classmethod
     def analyze_excel(cls, file_path: str) -> Dict[str, Any]:
@@ -296,11 +281,12 @@ class ExcelConverter:
         col_count = max(len(r) for r in raw_data)
         col_widths = [usable_width / col_count] * col_count if fit_width else None
 
+        reg_font, bold_font = register_turkish_reportlab_font()
         styles = getSampleStyleSheet()
         normal_style = ParagraphStyle(
             "CellNormal",
             parent=styles["Normal"],
-            fontName="Helvetica",
+            fontName=reg_font,
             fontSize=7.5,
             leading=9,
             textColor=colors.HexColor("#121316"),
@@ -308,7 +294,7 @@ class ExcelConverter:
         header_style = ParagraphStyle(
             "CellHeader",
             parent=styles["Normal"],
-            fontName="Helvetica-Bold",
+            fontName=bold_font,
             fontSize=8,
             leading=10,
             textColor=colors.HexColor("#F4EFEA"),

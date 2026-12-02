@@ -10,6 +10,8 @@ import re
 from typing import List, Tuple, Optional, Dict, Any
 import pymupdf as fitz
 
+from core.utils import get_logger
+
 
 class PDFRedactor:
     """PDF belgelerini adli düzeyde kalıcı olarak anonimleştiren motor."""
@@ -128,8 +130,8 @@ class PDFRedactor:
                     "[ ADLI MUHUR: ONAYLANDI VE MUHURLENDI ]\n"
                 )
                 cert_page.insert_textbox(fitz.Rect(55, 60, 540, 780), cert_text, fontsize=10, fontname="helv", color=(0.08, 0.09, 0.1))
-            except Exception:
-                pass
+            except Exception as exc:
+                get_logger("redactor").warning("Adli imha beratı eklenemedi: %s", exc)
 
         # PDF metaverilerini (yazar adı, bilgisayar adı, oluşturucu vb.) sıfırla
         doc.set_metadata({})
@@ -263,7 +265,8 @@ class PDFRedactor:
                 else:
                     doc.close()
                     break
-            except Exception:
+            except Exception as exc:
+                get_logger("redactor").warning("UYAP 10 MB optimizasyon adımında hata: %s", exc)
                 break
             finally:
                 if os.path.exists(temp_opt_path):

@@ -2,6 +2,37 @@ import { FilterSettings, PDFMeta, RedactionItem, FileSizeInfo, PDFInfo } from '.
 
 const API_BASE = window.location.port === '3000' ? 'http://127.0.0.1:52410' : '';
 
+function getSessionToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('token');
+    if (urlToken) {
+      window.sessionStorage.setItem('paralegal_session_token', urlToken);
+      return urlToken;
+    }
+    return window.sessionStorage.getItem('paralegal_session_token');
+  } catch {
+    return null;
+  }
+}
+
+function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const token = getSessionToken();
+  const headers = new Headers(init.headers || {});
+  if (token && !headers.has('X-Paralegal-Token')) {
+    headers.set('X-Paralegal-Token', token);
+  }
+  return fetch(input, { ...init, headers });
+}
+
+function appendAuthToken(url: string): string {
+  const token = getSessionToken();
+  if (!token) return url;
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}token=${encodeURIComponent(token)}`;
+}
+
 async function safeJson<T = any>(res: Response, defaultError: string = 'İşlem başarısız'): Promise<T> {
   const text = await res.text().catch(() => '');
   if (!res.ok) {
@@ -30,7 +61,7 @@ async function safeJson<T = any>(res: Response, defaultError: string = 'İşlem 
 
 export const api = {
   async health(): Promise<{ status: string; app: string; offline: boolean }> {
-    const res = await fetch(`${API_BASE}/api/health`);
+    const res = await apiFetch(`${API_BASE}/api/health`);
     return safeJson(res, 'Sunucuya bağlanılamadı');
   },
 
@@ -47,7 +78,7 @@ export const api = {
       reader.onload = async () => {
         try {
           const base64Data = reader.result as string;
-          const res = await fetch(`${API_BASE}/api/upload-file`, {
+          const res = await apiFetch(`${API_BASE}/api/upload-file`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -71,7 +102,7 @@ export const api = {
   },
 
   async cleanTempUploads(maxAgeSeconds: number = 0): Promise<{ success: boolean; deleted_count: number }> {
-    const res = await fetch(`${API_BASE}/api/clean-temp-uploads`, {
+    const res = await apiFetch(`${API_BASE}/api/clean-temp-uploads`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ max_age_seconds: maxAgeSeconds }),
@@ -80,7 +111,7 @@ export const api = {
   },
 
   async chooseFile(type: 'pdf' | 'image' = 'pdf'): Promise<string | null> {
-    const res = await fetch(`${API_BASE}/api/choose-file`, {
+    const res = await apiFetch(`${API_BASE}/api/choose-file`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type }),
@@ -90,7 +121,7 @@ export const api = {
   },
 
   async chooseFiles(fileType: string = 'converter'): Promise<string[]> {
-    const res = await fetch(`${API_BASE}/api/choose-files`, {
+    const res = await apiFetch(`${API_BASE}/api/choose-files`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ file_type: fileType }),
@@ -104,7 +135,7 @@ export const api = {
   },
 
   async chooseSavePath(defaultName: string = 'anonimlestirildi.pdf'): Promise<string | null> {
-    const res = await fetch(`${API_BASE}/api/choose-save-path`, {
+    const res = await apiFetch(`${API_BASE}/api/choose-save-path`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ default_name: defaultName }),
@@ -114,7 +145,7 @@ export const api = {
   },
 
   async chooseDirectory(): Promise<string | null> {
-    const res = await fetch(`${API_BASE}/api/choose-directory`, {
+    const res = await apiFetch(`${API_BASE}/api/choose-directory`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({}),
@@ -124,7 +155,7 @@ export const api = {
   },
 
   async openDirectory(path: string): Promise<void> {
-    const res = await fetch(`${API_BASE}/api/open-directory`, {
+    const res = await apiFetch(`${API_BASE}/api/open-directory`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path }),
@@ -133,7 +164,7 @@ export const api = {
   },
 
   async loadPDF(pdfPath: string): Promise<PDFMeta> {
-    const res = await fetch(`${API_BASE}/api/load-pdf`, {
+    const res = await apiFetch(`${API_BASE}/api/load-pdf`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: pdfPath }),
@@ -142,7 +173,7 @@ export const api = {
   },
 
   getPageImageUrl(pdfPath: string, pageNum: number, dpi: number = 140): string {
-    return `${API_BASE}/api/pdf-page-image?path=${encodeURIComponent(pdfPath)}&page=${pageNum}&dpi=${dpi}`;
+    return appendAuthToken(`${API_BASE}/api/pdf-page-image?path=${encodeURIComponent(pdfPath)}&page=${pageNum}&dpi=${dpi}`);
   },
 
   async scanPDF(
@@ -156,7 +187,7 @@ export const api = {
     has_text_layer?: boolean;
     total_chars?: number;
   }> {
-    const res = await fetch(`${API_BASE}/api/scan-pdf`, {
+    const res = await apiFetch(`${API_BASE}/api/scan-pdf`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -172,7 +203,7 @@ export const api = {
     pdfPath: string,
     text: string
   ): Promise<{ entities: RedactionItem[]; total: number }> {
-    const res = await fetch(`${API_BASE}/api/search-text`, {
+    const res = await apiFetch(`${API_BASE}/api/search-text`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: pdfPath, text }),
@@ -188,7 +219,7 @@ export const api = {
     overlay: 'none' | 'redacted' = 'none',
     attachCertificate: boolean = false
   ): Promise<any> {
-    const res = await fetch(`${API_BASE}/api/apply-redactions`, {
+    const res = await apiFetch(`${API_BASE}/api/apply-redactions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -204,7 +235,7 @@ export const api = {
   },
 
   getImageThumbnailUrl(imgPath: string, rotation: number = 0): string {
-    return `${API_BASE}/api/image-thumbnail?path=${encodeURIComponent(imgPath)}&rotation=${rotation}`;
+    return appendAuthToken(`${API_BASE}/api/image-thumbnail?path=${encodeURIComponent(imgPath)}&rotation=${rotation}`);
   },
 
   async convertImages(
@@ -218,7 +249,7 @@ export const api = {
       repeat_header?: boolean;
     }
   ): Promise<{ success: boolean; output_paths: string[]; errors: string[] }> {
-    const res = await fetch(`${API_BASE}/api/convert-images`, {
+    const res = await apiFetch(`${API_BASE}/api/convert-images`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -237,7 +268,7 @@ export const api = {
     sheets: Array<{ name: string; max_row: number; max_col: number; recommended_orientation: string }>;
     overall_recommended_orientation: 'landscape' | 'portrait';
   }> {
-    const res = await fetch(`${API_BASE}/api/analyze-excel`, {
+    const res = await apiFetch(`${API_BASE}/api/analyze-excel`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: excelPath }),
@@ -252,7 +283,7 @@ export const api = {
     fitWidth: boolean = true,
     repeatHeader: boolean = true
   ): Promise<{ success: boolean; output_path: string }> {
-    const res = await fetch(`${API_BASE}/api/convert-excel`, {
+    const res = await apiFetch(`${API_BASE}/api/convert-excel`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -270,7 +301,7 @@ export const api = {
     inputPath: string,
     outputPath?: string
   ): Promise<{ success: boolean; output_path: string }> {
-    const res = await fetch(`${API_BASE}/api/convert-word`, {
+    const res = await apiFetch(`${API_BASE}/api/convert-word`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -285,7 +316,7 @@ export const api = {
     inputPath: string,
     outputPath?: string
   ): Promise<{ success: boolean; output_path: string }> {
-    const res = await fetch(`${API_BASE}/api/convert-msg`, {
+    const res = await apiFetch(`${API_BASE}/api/convert-msg`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -308,7 +339,7 @@ export const api = {
     outputPath?: string,
     addBookmarks: boolean = true
   ): Promise<{ success: boolean; output_path: string; total_pages: number; file_count: number; size_bytes: number; size_formatted: string }> {
-    const res = await fetch(`${API_BASE}/api/merge-pdfs`, {
+    const res = await apiFetch(`${API_BASE}/api/merge-pdfs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -321,7 +352,7 @@ export const api = {
   },
 
   async getPdfInfo(path: string): Promise<PDFInfo> {
-    const res = await fetch(`${API_BASE}/api/pdf-info`, {
+    const res = await apiFetch(`${API_BASE}/api/pdf-info`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path }),
@@ -333,7 +364,7 @@ export const api = {
     if (!paths || paths.length === 0) {
       return [];
     }
-    const res = await fetch(`${API_BASE}/api/file-sizes`, {
+    const res = await apiFetch(`${API_BASE}/api/file-sizes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ paths }),

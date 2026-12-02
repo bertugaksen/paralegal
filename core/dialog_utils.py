@@ -152,11 +152,17 @@ def ask_directory():
 
 
 def open_directory_in_explorer(dir_path: str):
+    import sys
     if dir_path and os.path.exists(dir_path):
         target = os.path.normpath(dir_path)
-        if os.path.isdir(target):
-            subprocess.Popen(["explorer.exe", target])
+        if sys.platform == "win32":
+            if os.path.isdir(target):
+                subprocess.Popen(["explorer.exe", target])
+            else:
+                subprocess.Popen(["explorer.exe", "/select,", target])
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", target if os.path.isdir(target) else os.path.dirname(target)])
         else:
-            subprocess.Popen(["explorer.exe", "/select,", target])
+            subprocess.Popen(["xdg-open", target if os.path.isdir(target) else os.path.dirname(target)])
         return True
     return False

@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import List, Optional, Callable, Dict, Any
 import pymupdf as fitz
 
+from core.utils import format_size as _shared_format_size, get_logger
+
 
 class PDFMerger:
     """PDF belgelerini yüksek performans ve yer imi korumasıyla birleştiren motor."""
@@ -34,15 +36,7 @@ class PDFMerger:
     @staticmethod
     def format_size(size_bytes: int) -> str:
         """Bayt cinsinden dosya boyutunu okunabilir formata dönüştürür."""
-        if not size_bytes or size_bytes <= 0:
-            return "0 B"
-        units = ["B", "KB", "MB", "GB"]
-        size = float(size_bytes)
-        unit_idx = 0
-        while size >= 1024.0 and unit_idx < len(units) - 1:
-            size /= 1024.0
-            unit_idx += 1
-        return f"{size:.1f} {units[unit_idx]}" if unit_idx > 0 else f"{int(size)} B"
+        return _shared_format_size(size_bytes)
 
     @classmethod
     def get_pdf_info(cls, pdf_path: str) -> Dict[str, Any]:

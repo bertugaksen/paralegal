@@ -5,6 +5,7 @@ Paralegal - Yerel Hukuk Teknolojisi Masaüstü Uygulaması
 
 import sys
 import os
+import secrets
 import socket
 import threading
 import time
@@ -85,18 +86,36 @@ def run_desktop_app():
     from PySide6.QtWidgets import QApplication, QMainWindow
     from PySide6.QtCore import Qt, QUrl
     from PySide6.QtGui import QIcon
+    from PySide6.QtNetwork import QLocalServer, QLocalSocket
     from PySide6.QtWebEngineWidgets import QWebEngineView
     from PySide6.QtWebEngineCore import QWebEngineSettings
-
-    # Port belirle ve yerel HTTP sunucusunu başlat
-    port = find_free_port(52410)
-    server = start_server(port)
-    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
-    server_thread.start()
 
     app = QApplication(sys.argv)
     app.setApplicationName("Paralegal")
     app.setOrganizationName("ParalegalTech")
+
+    # Tekil süreç kilidi (Single-Instance Lock): ikinci tıklamada mevcut pencereyi öne getir
+    lock_name = "ParalegalDesktopSingleInstanceLock"
+    probe_socket = QLocalSocket()
+    probe_socket.connectToServer(lock_name)
+    if probe_socket.waitForConnected(250):
+        probe_socket.write(b"RAISE")
+        probe_socket.flush()
+        probe_socket.waitForBytesWritten(250)
+        probe_socket.disconnectFromServer()
+        sys.exit(0)
+
+    # Önceki çökmeden kalan bayat soketi temizle
+    QLocalServer.removeServer(lock_name)
+    instance_server = QLocalServer(app)
+    instance_server.listen(lock_name)
+
+    # Port ve oturum token'ı belirle, yerel HTTP sunucusunu başlat
+    port = find_free_port(52410)
+    auth_token = secrets.token_urlsafe(32)
+    server = start_server(port, auth_token=auth_token)
+    server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server_thread.start()
 
     ico_path = get_asset_path("paralegal_icon.ico")
     png_path = get_asset_path("paralegal_icon.png")
@@ -156,8 +175,18 @@ def run_desktop_app():
                 pass
             event.accept()
 
-    url = f"http://127.0.0.1:{port}"
+    url = f"http://127.0.0.1:{port}/?token={auth_token}"
     main_window = ParalegalMainWindow(url)
+
+    def handle_second_instance():
+        conn = instance_server.nextPendingConnection()
+        if conn:
+            conn.close()
+        main_window.showNormal()
+        main_window.raise_()
+        main_window.activateWindow()
+
+    instance_server.newConnection.connect(handle_second_instance)
     main_window.show()
 
     ret = app.exec()

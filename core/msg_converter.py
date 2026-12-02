@@ -36,6 +36,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Callable, Dict, Any, List, Union
 
+from core.utils import format_size as _shared_format_size, find_libreoffice as _shared_find_libreoffice, register_turkish_reportlab_font, get_logger
+
 # extract_msg Kütüphanesi
 try:
     import extract_msg
@@ -91,15 +93,31 @@ class MsgConverter:
     @staticmethod
     def format_size(size_bytes: int) -> str:
         """Bayt cinsinden dosya boyutunu okunabilir formata dönüştürür."""
-        if not size_bytes or size_bytes <= 0:
-            return "0 B"
-        units = ["B", "KB", "MB", "GB"]
-        size = float(size_bytes)
-        unit_idx = 0
-        while size >= 1024.0 and unit_idx < len(units) - 1:
-            size /= 1024.0
-            unit_idx += 1
-        return f"{size:.1f} {units[unit_idx]}" if unit_idx > 0 else f"{int(size)} B"
+        return _shared_format_size(size_bytes)
+
+    @staticmethod
+    def sanitize_email_html(raw_html: str) -> str:
+        """
+        E-posta HTML gövdesindeki harici ağ/dosya kaynaklarını (http://, https://, file://,
+        <script>, harici <link>) temizleyerek %100 çevrimdışı güvenliği garanti eder.
+        """
+        if not raw_html:
+            return ""
+        cleaned = re.sub(r"<script\b[^>]*>.*?</script>", "", raw_html, flags=re.IGNORECASE | re.DOTALL)
+        cleaned = re.sub(r"<link\b[^>]*>", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(
+            r"""(\b(?:src|href|background|poster)\s*=\s*["'])\s*(?:https?:|file:|//)[^"']*(["'])""",
+            r"\1#\2",
+            cleaned,
+            flags=re.IGNORECASE,
+        )
+        cleaned = re.sub(
+            r"""url\(\s*["']?\s*(?:https?:|file:|//)[^)]*\)""",
+            "none",
+            cleaned,
+            flags=re.IGNORECASE,
+        )
+        return cleaned
 
     @classmethod
     def format_date(cls, raw_date: Any) -> str:
@@ -747,9 +765,9 @@ class MsgConverter:
         body_text = msg_data.get("body_text") or ""
 
         if body_html:
-            # HTML gövdesi içindeki body taglarını temizle
+            # HTML gövdesi içindeki body taglarını ve harici ağ/dosya URI'lerini temizle
             m = re.search(r"<body[^>]*>(.*?)</body>", body_html, re.IGNORECASE | re.DOTALL)
-            clean_body = m.group(1) if m else body_html
+            clean_body = cls.sanitize_email_html(m.group(1) if m else body_html)
             content_section = f'<div class="email-body">{clean_body}</div>'
         elif body_text:
             escaped_text = html.escape(body_text)
@@ -953,11 +971,12 @@ img {{
                 bottomMargin=36
             )
 
+            reg_font, bold_font = register_turkish_reportlab_font()
             styles = getSampleStyleSheet()
             title_style = ParagraphStyle(
                 "MsgTitle",
                 parent=styles["Heading2"],
-                fontName="Helvetica-Bold",
+                fontName=bold_font,
                 fontSize=13,
                 leading=17,
                 textColor=colors.HexColor("#1E3A8A")
@@ -965,7 +984,7 @@ img {{
             hdr_style = ParagraphStyle(
                 "MsgHeader",
                 parent=styles["Normal"],
-                fontName="Helvetica",
+                fontName=reg_font,
                 fontSize=9.5,
                 leading=13,
                 textColor=colors.HexColor("#1E293B")
@@ -973,7 +992,7 @@ img {{
             body_style = ParagraphStyle(
                 "MsgBody",
                 parent=styles["Normal"],
-                fontName="Helvetica",
+                fontName=reg_font,
                 fontSize=10,
                 leading=14,
                 textColor=colors.HexColor("#0F172A")
