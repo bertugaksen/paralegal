@@ -55,6 +55,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isSealingModalOpen, setIsSealingModalOpen] = useState<boolean>(false);
   const [showUpsellModal, setShowUpsellModal] = useState<boolean>(false);
+  const [isRunningOcr, setIsRunningOcr] = useState<boolean>(false);
 
   const selectedRedactionIdRef = useRef<string | null>(selectedRedactionId);
   useEffect(() => {
@@ -1163,6 +1164,28 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                 <span>Adli Güvenlik Uyarısı: Bu belgede dijital metin katmanı tespit edilemedi (Taranmış / Görsel Evrak). Otomatik KVKK taraması yapılamamıştır. Hassas verileri kapatmak için lütfen araç çubuğundaki 'Bant Çekme Modu'nu kullanın.</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={isRunningOcr}
+                  onClick={async () => {
+                    if (!pdfMeta) return;
+                    setIsRunningOcr(true);
+                    try {
+                      const ocrRes = await api.ocrPdf(pdfMeta.path);
+                      toast.success(`Yerel OCR tamamlandı (${ocrRes.words_added} kelime eklendi). Belge yeniden taranıyor...`);
+                      setDismissScannedWarning(true);
+                      await loadDocument(ocrRes.output_path);
+                    } catch (err: any) {
+                      toast.error(`Yerel OCR hatası: ${err.message}`);
+                    } finally {
+                      setIsRunningOcr(false);
+                    }
+                  }}
+                  className="brutal-btn px-2.5 py-1 bg-[#0E254A] text-white hover:bg-[#1E3A8A] text-xs font-bold shrink-0 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  title="Windows yerel OCR ile taranmış belgeye metin katmanı ekle"
+                >
+                  {isRunningOcr ? 'OCR Çalışıyor...' : 'Yerel OCR Başlat'}
+                </button>
                 {!drawToolActive && (
                   <button
                     onClick={() => setDrawToolActive(true)}

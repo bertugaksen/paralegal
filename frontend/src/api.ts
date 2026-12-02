@@ -337,7 +337,9 @@ export const api = {
   async mergePdfs(
     inputPaths: string[],
     outputPath?: string,
-    addBookmarks: boolean = true
+    addBookmarks: boolean = true,
+    addBatesNumbers: boolean = false,
+    addIndexCover: boolean = false
   ): Promise<{ success: boolean; output_path: string; total_pages: number; file_count: number; size_bytes: number; size_formatted: string }> {
     const res = await apiFetch(`${API_BASE}/api/merge-pdfs`, {
       method: 'POST',
@@ -346,9 +348,20 @@ export const api = {
         input_paths: inputPaths,
         output_path: outputPath,
         add_bookmarks: addBookmarks,
+        add_bates_numbers: addBatesNumbers,
+        add_index_cover: addIndexCover,
       }),
     });
     return safeJson(res, 'PDF birleştirme hatası');
+  },
+
+  async ocrPdf(pdfPath: string): Promise<{ success: boolean; output_path: string; ocr_pages: number; words_added: number }> {
+    const res = await apiFetch(`${API_BASE}/api/ocr-pdf`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: pdfPath }),
+    });
+    return safeJson(res, 'Yerel OCR işlemi başarısız oldu');
   },
 
   async getPdfInfo(path: string): Promise<PDFInfo> {

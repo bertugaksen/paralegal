@@ -47,6 +47,8 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
 
   // Birleştirme Ayarları
   const [addBookmarks, setAddBookmarks] = useState<boolean>(true);
+  const [addBatesNumbers, setAddBatesNumbers] = useState<boolean>(false);
+  const [addIndexCover, setAddIndexCover] = useState<boolean>(false);
   const [outputDir, setOutputDir] = useState<string | null>(null);
 
   // İşlem Durumu
@@ -339,7 +341,10 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
 
         const firstStem = (selectedPaths[0] || 'dosya').replace(/\.pdf$/i, '');
         const outFilename = `${firstStem}_birlestirilmis.pdf`;
-        const result = await mergePdfsClientSide(orderedFiles, addBookmarks, outFilename);
+        const result = await mergePdfsClientSide(orderedFiles, addBookmarks, outFilename, {
+          addBatesNumbers,
+          addIndexCover,
+        });
         downloadBlob(result.blob, result.filename);
 
         setMergedResult({
@@ -377,7 +382,7 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
         targetOutputPath = `${outputDir}\\${firstStem}_birlestirilmis.pdf`;
       }
 
-      const result = await api.mergePdfs(selectedPaths, targetOutputPath, addBookmarks);
+      const result = await api.mergePdfs(selectedPaths, targetOutputPath, addBookmarks, addBatesNumbers, addIndexCover);
 
       setMergedResult({
         output_path: result.output_path,
@@ -584,6 +589,42 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
                   </span>
                 </div>
               </label>
+
+              <div className="mt-3 pt-3 border-t border-[#121316]/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex items-start gap-3 cursor-pointer group select-none">
+                  <input
+                    type="checkbox"
+                    checked={addBatesNumbers}
+                    onChange={(e) => setAddBatesNumbers(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#1E3A8A] rounded-none cursor-pointer"
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-xs font-bold text-[#121316] group-hover:text-[#1E3A8A] transition-colors">
+                      Adli Bates Sayfa Numarası (Sayfa X / Y)
+                    </span>
+                    <span className="text-[11px] text-[#575A65] font-medium leading-relaxed">
+                      Her sayfanın sağ alt köşesine mahkeme atıfı için sayfa numarası damgalar.
+                    </span>
+                  </div>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer group select-none">
+                  <input
+                    type="checkbox"
+                    checked={addIndexCover}
+                    onChange={(e) => setAddIndexCover(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#1E3A8A] rounded-none cursor-pointer"
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-xs font-bold text-[#121316] group-hover:text-[#1E3A8A] transition-colors">
+                      Otomatik Dava Evrak Fihristi Kapağı
+                    </span>
+                    <span className="text-[11px] text-[#575A65] font-medium leading-relaxed">
+                      Dosyanın ilk sayfasına belge adı ve başlangıç sayfasını içeren resmi fihrist tablosu ekler.
+                    </span>
+                  </div>
+                </label>
+              </div>
             </div>
 
             {/* Dosya Sıralama Listesi */}

@@ -306,13 +306,32 @@ class RouteHandler:
 
         output_path = data.get("output_path")
         add_bookmarks = data.get("add_bookmarks", True)
+        add_bates_numbers = bool(data.get("add_bates_numbers", False))
+        add_index_cover = bool(data.get("add_index_cover", False))
 
         try:
             res = PDFMerger.merge_pdfs(
                 input_paths=input_paths,
                 output_path=output_path,
-                add_bookmarks=add_bookmarks
+                add_bookmarks=add_bookmarks,
+                add_bates_numbers=add_bates_numbers,
+                add_index_cover=add_index_cover,
             )
+            self.server._send_json(res)
+        except Exception as e:
+            self.server._send_json({"error": str(e)}, 500)
+
+    def ocr_pdf(self, path: str, data: Dict[str, Any]):
+        pdf_path = data.get("path")
+        if not pdf_path or not os.path.exists(pdf_path):
+            self.server._send_json({"error": "PDF dosyası bulunamadı"}, 404)
+            return
+
+        try:
+            from core.ocr_engine import LocalOCREngine
+            p = Path(pdf_path)
+            out_path = str(p.with_name(f"{p.stem}_ocr.pdf"))
+            res = LocalOCREngine.ocr_pdf_to_searchable(pdf_path, out_path)
             self.server._send_json(res)
         except Exception as e:
             self.server._send_json({"error": str(e)}, 500)
@@ -562,6 +581,7 @@ class RouteHandler:
             "/api/convert-email": self.convert_msg,
             "/api/convert-images": self.convert_images,
             "/api/merge-pdfs": self.merge_pdfs,
+            "/api/ocr-pdf": self.ocr_pdf,
             "/api/pdf-info": self.pdf_info,
             "/api/upload-file": self.upload_file,
             "/api/upload_file": self.upload_file,

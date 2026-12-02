@@ -304,3 +304,14 @@ test('convertImagesToPdfClientSide: Applies per-file page rotation', async () =>
   const loaded = await PDFDocument.load(await res.blob.arrayBuffer());
   assert.equal(loaded.getPage(0).getRotation().angle, 90);
 });
+
+test('mergePdfsClientSide: Supports Bates page numbering and Index Cover page', async () => {
+  const pdf1 = await createTestPdfFile('dilekce_ağustos.pdf', 1);
+  const pdf2 = await createTestPdfFile('ek_delil.pdf', 2);
+  const res = await mergePdfsClientSide([pdf1, pdf2], true, 'bates_fihrist.pdf', {
+    addBatesNumbers: true,
+    addIndexCover: true,
+  });
+  assert.equal(res.totalPages, 4);
+  assert.equal(res.filename, 'bates_fihrist.pdf');
+});

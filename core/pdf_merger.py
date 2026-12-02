@@ -85,12 +85,119 @@ class PDFMerger:
             }
 
     @classmethod
+    def _build_index_cover_doc(cls, doc_entries: List[Dict[str, Any]], total_content_pages: int) -> fitz.Document:
+        """Dava dosyası evrak fihristi kapağını Türkçe font destekli A4 PDF olarak üretir."""
+        import io
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+        from core.utils import register_turkish_reportlab_font
+
+        reg_font, bold_font = register_turkish_reportlab_font()
+        buf = io.BytesIO()
+        doc = SimpleDocTemplate(
+            buf,
+            pagesize=A4,
+            leftMargin=42,
+            rightMargin=42,
+            topMargin=42,
+            bottomMargin=42,
+        )
+
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            "FihristTitle",
+            parent=styles["Heading1"],
+            fontName=bold_font,
+            fontSize=15,
+            leading=20,
+            textColor=colors.HexColor("#0E254A"),
+            spaceAfter=6,
+        )
+        sub_style = ParagraphStyle(
+            "FihristSub",
+            parent=styles["Normal"],
+            fontName=reg_font,
+            fontSize=9,
+            leading=13,
+            textColor=colors.HexColor("#575A65"),
+            spaceAfter=14,
+        )
+        hdr_style = ParagraphStyle(
+            "FihristHdr",
+            parent=styles["Normal"],
+            fontName=bold_font,
+            fontSize=9,
+            leading=12,
+            textColor=colors.white,
+        )
+        cell_style = ParagraphStyle(
+            "FihristCell",
+            parent=styles["Normal"],
+            fontName=reg_font,
+            fontSize=9,
+            leading=12,
+            textColor=colors.HexColor("#121316"),
+        )
+
+        import datetime
+        now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
+
+        elements = [
+            Paragraph("DAVA DOSYASI EVRAK FİHRİSTİ", title_style),
+            Paragraph(
+                f"Düzenlenme Tarihi: {now_str} | Toplam Belge: {len(doc_entries)} | Toplam İçerik Sayfası: {total_content_pages}",
+                sub_style,
+            ),
+        ]
+
+        rows = [[
+            Paragraph("Sıra", hdr_style),
+            Paragraph("Belge / Delil Adı", hdr_style),
+            Paragraph("Başlangıç", hdr_style),
+            Paragraph("Sayfa", hdr_style),
+        ]]
+        for entry in doc_entries:
+            rows.append([
+                Paragraph(str(entry["index"]), cell_style),
+                Paragraph(entry["title"], cell_style),
+                Paragraph(f"Sayfa {entry['start_page']}", cell_style),
+                Paragraph(f"{entry['page_count']}", cell_style),
+            ])
+
+        table = Table(rows, colWidths=[38, 320, 82, 70], repeatRows=1)
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0E254A")),
+            ("GRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#121316")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4EFEA")]),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ]))
+        elements.append(table)
+        elements.append(Spacer(1, 14))
+        elements.append(
+            Paragraph(
+                "Paralegal Yerel Hukuk İstasyonu tarafından %100 çevrimdışı olarak oluşturulmuştur.",
+                sub_style,
+            )
+        )
+
+        doc.build(elements)
+        return fitz.open(stream=buf.getvalue(), filetype="pdf")
+
+    @classmethod
     def merge_pdfs(
         cls,
         input_paths: List[str],
         output_path: Optional[str] = None,
         add_bookmarks: bool = True,
         progress_callback: Optional[Callable[[int, int, str], None]] = None,
+        add_bates_numbers: bool = False,
+        add_index_cover: bool = False,
     ) -> Dict[str, Any]:
         """
         Birden fazla PDF belgesini sıralı olarak tek bir PDF dosyasında birleştirir.
@@ -127,6 +234,7 @@ class PDFMerger:
 
         merged_doc = fitz.open()
         combined_toc: List[List[Any]] = []
+        doc_entries: List[Dict[str, Any]] = []
         current_page_offset = 0
         total_files = len(valid_paths)
 
@@ -145,10 +253,16 @@ class PDFMerger:
                     if src_page_count == 0:
                         continue
 
+                    clean_stem = p.stem.replace("_", " ").strip()
+                    doc_entries.append({
+                        "index": idx + 1,
+                        "title": clean_stem,
+                        "start_page": current_page_offset + 1,
+                        "page_count": src_page_count,
+                    })
+
                     # Otomatik hiyerarşik yer imi ekleme
                     if add_bookmarks:
-                        # 1. Seviye Yer İmi: Dosya Sırası ve Temiz Adı
-                        clean_stem = p.stem.replace("_", " ").strip()
                         file_bookmark_title = f"{idx + 1}. {clean_stem}"
                         combined_toc.append([1, file_bookmark_title, current_page_offset + 1])
 
@@ -167,6 +281,48 @@ class PDFMerger:
                     current_page_offset += src_page_count
                 finally:
                     src_doc.close()
+
+            # Otomatik Dava Dosyası Evrak Fihristi Kapağı (Sayfa 0)
+            if add_index_cover and doc_entries:
+                try:
+                    shifted_entries = [
+                        {**e, "start_page": e["start_page"] + 1} for e in doc_entries
+                    ]
+                    cover_doc = cls._build_index_cover_doc(shifted_entries, current_page_offset)
+                    try:
+                        merged_doc.insert_pdf(cover_doc, start_at=0)
+                        current_page_offset += 1
+                        if add_bookmarks:
+                            combined_toc = [[1, "0. Dava Dosyası Evrak Fihristi", 1]] + [
+                                [lvl, title, pnum + 1] for lvl, title, pnum in combined_toc
+                            ]
+                    finally:
+                        cover_doc.close()
+                except Exception as exc:
+                    get_logger("pdf_merger").warning("Evrak fihristi kapağı eklenemedi: %s", exc)
+
+            # Adli Bates Sayfa Numaralandırma (Sayfa X / Y)
+            if add_bates_numbers and current_page_offset > 0:
+                total_pages = len(merged_doc)
+                for p_idx in range(total_pages):
+                    page = merged_doc[p_idx]
+                    rect = page.rect
+                    label = f"Sayfa {p_idx + 1} / {total_pages}"
+                    badge_rect = fitz.Rect(rect.width - 118, rect.height - 28, rect.width - 18, rect.height - 10)
+                    page.draw_rect(
+                        badge_rect,
+                        color=(0.055, 0.145, 0.29),
+                        fill=(0.985, 0.98, 0.965),
+                        width=0.6,
+                    )
+                    page.insert_textbox(
+                        badge_rect,
+                        label,
+                        fontsize=7.5,
+                        fontname="helv",
+                        color=(0.055, 0.145, 0.29),
+                        align=fitz.TEXT_ALIGN_CENTER,
+                    )
 
             # Yer imlerini birleştirilmiş belgeye kaydet
             if add_bookmarks and combined_toc:

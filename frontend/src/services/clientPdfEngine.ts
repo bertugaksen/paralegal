@@ -4,7 +4,7 @@
  * threshold inspection (UYAP 10 MB / 10 page limit), and memory-safe downloads.
  */
 
-import { PDFDocument, PageSizes, degrees } from 'pdf-lib';
+import { PDFDocument, PageSizes, StandardFonts, degrees, rgb } from 'pdf-lib';
 
 // Limits defined for pure client-side processing & UYAP compliance
 export const MAX_CLIENT_PAGES = 10;
@@ -84,25 +84,40 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
 
+export interface MergeClientOptions {
+  addBatesNumbers?: boolean;
+  addIndexCover?: boolean;
+}
+
+function toWinAnsiSafe(text: string): string {
+  return text
+    .replace(/ğ/g, 'g')
+    .replace(/Ğ/g, 'G')
+    .replace(/ş/g, 's')
+    .replace(/Ş/g, 'S')
+    .replace(/ı/g, 'i')
+    .replace(/İ/g, 'I')
+    .replace(/[^\x20-\xFF]/g, '?');
+}
+
 /**
  * Pure client-side PDF merger using pdf-lib (zero server calls).
  * Reads each PDF file into an ArrayBuffer, uses PDFDocument.load and PDFDocument.create,
- * copies all pages, saves and returns a downloadable Blob.
- *
- * @param files Array of PDF File objects
- * @param customFilename Optional custom filename for the merged PDF
- * @returns Promise resolving to { blob, totalPages, sizeBytes, filename }
+ * copies all pages, optionally adds index cover & Bates numbers, and returns a downloadable Blob.
  */
 export async function mergePdfsClientSide(
   files: File[],
   customFilenameOrAddBookmarks?: string | boolean,
-  optionalFilename?: string
+  optionalFilename?: string,
+  options?: MergeClientOptions
 ): Promise<PdfOperationResult> {
   if (!files || files.length === 0) {
     throw new Error('Birleştirme işlemi için en az bir PDF dosyası seçilmelidir.');
   }
 
   const mergedPdf = await PDFDocument.create();
+  const docEntries: { index: number; title: string; startPage: number; pageCount: number }[] = [];
+  let pageOffset = 0;
 
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
@@ -112,18 +127,102 @@ export async function mergePdfsClientSide(
       const pageIndices = srcPdf.getPageIndices();
       const copiedPages = await mergedPdf.copyPages(srcPdf, pageIndices);
 
+      const cleanStem = file.name.replace(/\.pdf$/i, '').replace(/_/g, ' ').trim();
+      docEntries.push({
+        index: i + 1,
+        title: cleanStem,
+        startPage: pageOffset + 1,
+        pageCount: copiedPages.length,
+      });
+
       for (const page of copiedPages) {
         mergedPdf.addPage(page);
       }
+      pageOffset += copiedPages.length;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(`'${file.name}' dosyası birleştirilemedi: ${msg}`);
     }
   }
 
-  const totalPages = mergedPdf.getPageCount();
-  if (totalPages === 0) {
+  if (mergedPdf.getPageCount() === 0) {
     throw new Error('Birleştirilecek geçerli sayfa bulunamadı.');
+  }
+
+  const fontRegular = await mergedPdf.embedFont(StandardFonts.Helvetica);
+  const fontBold = await mergedPdf.embedFont(StandardFonts.HelveticaBold);
+
+  if (options?.addIndexCover && docEntries.length > 0) {
+    const coverPage = mergedPdf.insertPage(0, PageSizes.A4);
+    const { width, height } = coverPage.getSize();
+    const navy = rgb(0.055, 0.145, 0.29);
+    const charcoal = rgb(0.07, 0.075, 0.086);
+    const cream = rgb(0.957, 0.937, 0.918);
+
+    coverPage.drawText('DAVA DOSYASI EVRAK FIHRISTI', {
+      x: 42,
+      y: height - 60,
+      size: 16,
+      font: fontBold,
+      color: navy,
+    });
+    coverPage.drawText(
+      `Toplam Belge: ${docEntries.length} | Toplam Sayfa: ${pageOffset + 1}`,
+      { x: 42, y: height - 80, size: 9.5, font: fontRegular, color: charcoal }
+    );
+
+    let y = height - 115;
+    coverPage.drawRectangle({ x: 42, y: y - 4, width: width - 84, height: 22, color: navy });
+    coverPage.drawText('Sira', { x: 48, y: y + 3, size: 9, font: fontBold, color: rgb(1, 1, 1) });
+    coverPage.drawText('Belge / Delil Adi', { x: 86, y: y + 3, size: 9, font: fontBold, color: rgb(1, 1, 1) });
+    coverPage.drawText('Baslangic', { x: 410, y: y + 3, size: 9, font: fontBold, color: rgb(1, 1, 1) });
+    coverPage.drawText('Sayfa', { x: 492, y: y + 3, size: 9, font: fontBold, color: rgb(1, 1, 1) });
+    y -= 24;
+
+    for (const entry of docEntries) {
+      if (y < 60) break;
+      if (entry.index % 2 === 0) {
+        coverPage.drawRectangle({ x: 42, y: y - 4, width: width - 84, height: 20, color: cream });
+      }
+      const safeTitle = toWinAnsiSafe(entry.title).slice(0, 56);
+      coverPage.drawText(String(entry.index), { x: 48, y: y + 2, size: 8.5, font: fontRegular, color: charcoal });
+      coverPage.drawText(safeTitle, { x: 86, y: y + 2, size: 8.5, font: fontRegular, color: charcoal });
+      coverPage.drawText(`Sayfa ${entry.startPage + 1}`, { x: 410, y: y + 2, size: 8.5, font: fontRegular, color: charcoal });
+      coverPage.drawText(String(entry.pageCount), { x: 498, y: y + 2, size: 8.5, font: fontRegular, color: charcoal });
+      y -= 20;
+    }
+  }
+
+  const totalPages = mergedPdf.getPageCount();
+  if (options?.addBatesNumbers && totalPages > 0) {
+    const pages = mergedPdf.getPages();
+    const navy = rgb(0.055, 0.145, 0.29);
+    const bg = rgb(0.985, 0.98, 0.965);
+    for (let pIdx = 0; pIdx < pages.length; pIdx++) {
+      const page = pages[pIdx];
+      const { width } = page.getSize();
+      const label = `Sayfa ${pIdx + 1} / ${totalPages}`;
+      const boxW = 96;
+      const boxH = 16;
+      const boxX = width - boxW - 18;
+      const boxY = 12;
+      page.drawRectangle({
+        x: boxX,
+        y: boxY,
+        width: boxW,
+        height: boxH,
+        color: bg,
+        borderColor: navy,
+        borderWidth: 0.6,
+      });
+      page.drawText(label, {
+        x: boxX + 8,
+        y: boxY + 4.5,
+        size: 7.5,
+        font: fontRegular,
+        color: navy,
+      });
+    }
   }
 
   const pdfBytes = await mergedPdf.save();
