@@ -202,6 +202,15 @@ export const DesktopUpsellModal: React.FC<DesktopUpsellModalProps> = ({
               <span>Paralegal Masaüstü Sürümünü İndir (Setup.exe)</span>
             </a>
 
+            <div className="p-2.5 bg-[#F3EFEA] border border-[rgba(22,23,26,0.15)] text-[11px] text-[#5A5D66] leading-snug">
+              <span className="font-bold text-[#16171A] block mb-0.5">
+                Windows SmartScreen Kurulum Notu (3 Adım):
+              </span>
+              <span>
+                1. "Ek Bilgi" bağlantısına tıklayın. 2. "Yine de Çalıştır" butonuna basın. 3. %100 bağımsız açık kaynak yerel derleme olduğu için bu uyarı normaldir.
+              </span>
+            </div>
+
             <button
               type="button"
               onClick={onClose}

@@ -6,11 +6,11 @@ Bu yol haritası, mevcut Paralegal uygulamasını (`v1.0.0`) spagetti koddan ve 
 
 ## Phases
 
-- [ ] **Phase 1: Backend Güvenlik, Loglama & Türkçe Çekirdek** - Yerel HTTP sunucu kilidi, e-posta HTML temizliği, paylaşılan yardımcılar (`core/utils.py`), tekil süreç kilidi ve ReportLab Türkçe font düzeltmesi
-- [ ] **Phase 2: Frontend Modülerleştirme & TypeScript Strictness** - `strict: true` geçişi; `RedactorWorkspace`, `ConverterWorkspace`, `MergerWorkspace` ve `Sidebar` parçalanması
-- [ ] **Phase 3: Backend Modül Parçalama & Performans** - `msg_converter` & `kvkk_detector` modüler ayrıştırması, route temizliği, LRU sayfa önbelleği ve LibreOffice profil izolasyonu
-- [ ] **Phase 4: Adli Ürün Yetenekleri (Bates, Fihrist & Yerel OCR)** - Web + Masaüstü Bates sayfa numaralandırma, otomatik dava fihristi kapağı, Windows yerel OCR ve kategori toplu sansürleme
-- [ ] **Phase 5: Web Vitrin, İnteraktif Demo & SmartScreen Rehberi** - Modül rozetleri, kurumsal footer, OpenGraph SEO, örnek tensip zaptı interaktif demosu ve SmartScreen kurulum rehberi
+- [x] **Phase 1: Backend Güvenlik, Loglama & Türkçe Çekirdek** - Yerel HTTP sunucu kilidi, e-posta HTML temizliği, paylaşılan yardımcılar (`core/utils.py`), tekil süreç kilidi ve ReportLab Türkçe font düzeltmesi
+- [x] **Phase 2: Frontend Modülerleştirme & TypeScript Strictness** - `strict: true` geçişi; `RedactorWorkspace`, `ConverterWorkspace`, `MergerWorkspace` ve `Sidebar` parçalanması
+- [x] **Phase 3: Backend Modül Parçalama & Performans** - `msg_converter` & `kvkk_detector` modüler ayrıştırması, route temizliği, LRU sayfa önbelleği ve LibreOffice profil izolasyonu
+- [x] **Phase 4: Adli Ürün Yetenekleri (Bates, Fihrist & Yerel OCR)** - Web + Masaüstü Bates sayfa numaralandırma, otomatik dava fihristi kapağı, Windows yerel OCR ve kategori toplu sansürleme
+- [x] **Phase 5: Web Vitrin, İnteraktif Demo & SmartScreen Rehberi** - Modül rozetleri, kurumsal footer, OpenGraph SEO, örnek tensip zaptı interaktif demosu ve SmartScreen kurulum rehberi
 
 ## Phase Details
 

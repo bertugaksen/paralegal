@@ -28,6 +28,7 @@ import {
 } from '../services/clientPdfEngine';
 import { isWebMode } from '../services/environment';
 import { DesktopUpsellModal } from './DesktopUpsellModal';
+import { InteractiveDemoModal } from './InteractiveDemoModal';
 
 interface LandingHubProps {
   onSelectMode: (mode: WorkspaceMode) => void;
@@ -52,6 +53,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
   const [inspectionResult, setInspectionResult] = useState<InspectionResult | null>(null);
   const [clientOpStatus, setClientOpStatus] = useState<string | null>(null);
   const [showUpsellModal, setShowUpsellModal] = useState<boolean>(false);
+  const [showDemoModal, setShowDemoModal] = useState<boolean>(false);
   const [upsellConfig, setUpsellConfig] = useState<{
     title?: string;
     subtitle?: string;
@@ -250,18 +252,31 @@ export const LandingHub: React.FC<LandingHubProps> = ({
           </div>
         </div>
 
-        {/* Sağ Üst Eylemler: Masaüstü Kurulumu Butonu ve Çevrimdışı Güvenlik Rozeti */}
+        {/* Sağ Üst Eylemler: Masaüstü Kurulumu Butonu (Web'de), Canlı Demo ve Çevrimdışı Güvenlik Rozeti */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <a
-            href={(import.meta as any).env?.VITE_DESKTOP_DOWNLOAD_URL || '/downloads/Paralegal_Setup.exe'}
-            download="Paralegal_Setup.exe"
-            className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 bg-[#0E254A] hover:bg-[#163566] text-[#FBFBFA] border border-[#16171A] text-xs font-bold brutal-shadow-sm transition-all tracking-tight"
-            title="Sınırsız yerel işlem için Windows masaüstü kurulumunu indirin"
-          >
-            <Download className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-            <span className="hidden sm:inline">Masaüstü Sürümünü İndir (.exe)</span>
-            <span className="sm:hidden">İndir (.exe)</span>
-          </a>
+          {isWebMode() && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowDemoModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] hover:bg-[#F3EFEA] text-[#16171A] border border-[#16171A] text-xs font-bold brutal-shadow-sm transition-all cursor-pointer"
+                title="Örnek bir Tensip Zaptı üzerinde KVKK anonimleştirme demosunu inceleyin"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0E254A]" />
+                <span className="hidden md:inline">Canlı Demo</span>
+              </button>
+              <a
+                href={(import.meta as any).env?.VITE_DESKTOP_DOWNLOAD_URL || '/downloads/Paralegal_Setup.exe'}
+                download="Paralegal_Setup.exe"
+                className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 bg-[#0E254A] hover:bg-[#163566] text-[#FBFBFA] border border-[#16171A] text-xs font-bold brutal-shadow-sm transition-all tracking-tight"
+                title="Sınırsız yerel işlem için Windows masaüstü kurulumunu indirin"
+              >
+                <Download className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                <span className="hidden sm:inline">Masaüstü Sürümünü İndir (.exe)</span>
+                <span className="sm:hidden">İndir (.exe)</span>
+              </a>
+            </>
+          )}
 
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#FFFFFF] border border-[rgba(22,23,26,0.15)] text-xs font-bold text-[#16171A] brutal-shadow-sm">
             <Shield className="w-3.5 h-3.5 text-[#0E254A] shrink-0" />
@@ -510,7 +525,14 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                   <div className="w-9 h-9 bg-[#F3EFEA] border border-[#16171A] flex items-center justify-center text-[#16171A] group-hover:bg-[#0E254A] group-hover:text-white transition-colors shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <span className="kbd-cap">1</span>
+                  <div className="flex items-center gap-1.5">
+                    {isWebMode() && (
+                      <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-[#0E254A] text-white">
+                        Masaüstü Özel
+                      </span>
+                    )}
+                    <span className="kbd-cap">1</span>
+                  </div>
                 </div>
                 <h3 className="text-base font-black text-[#16171A] mb-1 group-hover:text-[#0E254A] transition-colors">
                   Belge Anonimleştir
@@ -538,7 +560,14 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                   <div className="w-9 h-9 bg-[#F3EFEA] border border-[#16171A] flex items-center justify-center text-[#16171A] group-hover:bg-[#0E254A] group-hover:text-white transition-colors shrink-0">
                     <FileImage className="w-5 h-5" />
                   </div>
-                  <span className="kbd-cap">2</span>
+                  <div className="flex items-center gap-1.5">
+                    {isWebMode() && (
+                      <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-[#F3EFEA] border border-[#16171A] text-[#16171A]">
+                        Görsel Web / Ofis Masaüstü
+                      </span>
+                    )}
+                    <span className="kbd-cap">2</span>
+                  </div>
                 </div>
                 <h3 className="text-base font-black text-[#16171A] mb-1 group-hover:text-[#0E254A] transition-colors">
                   Belge & Tablo Dönüştür
@@ -566,7 +595,14 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                   <div className="w-9 h-9 bg-[#F3EFEA] border border-[#16171A] flex items-center justify-center text-[#16171A] group-hover:bg-[#0E254A] group-hover:text-white transition-colors shrink-0">
                     <Layers className="w-5 h-5" />
                   </div>
-                  <span className="kbd-cap">3</span>
+                  <div className="flex items-center gap-1.5">
+                    {isWebMode() && (
+                      <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-emerald-50 border border-emerald-600 text-emerald-800">
+                        Web'de Aktif
+                      </span>
+                    )}
+                    <span className="kbd-cap">3</span>
+                  </div>
                 </div>
                 <h3 className="text-base font-black text-[#16171A] mb-1 group-hover:text-[#0E254A] transition-colors">
                   PDF Birleştir
@@ -585,12 +621,26 @@ export const LandingHub: React.FC<LandingHubProps> = ({
       </div>
 
       {/* Alt Bilgi & Hukuki Mahremiyet Güvencesi (Dignified Chancery Assurance) */}
-      <div className="pt-4 pb-1 border-t border-[rgba(22,23,26,0.08)] flex items-center justify-center shrink-0">
-        <p className="text-[11px] sm:text-xs text-[#5A5D66] font-medium tracking-tight text-center select-none flex items-center justify-center gap-2">
+      <footer className="pt-3 pb-1 border-t border-[rgba(22,23,26,0.08)] flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
+        <p className="text-[11px] sm:text-xs text-[#5A5D66] font-medium tracking-tight text-center sm:text-left select-none flex items-center gap-2">
           <Shield className="w-3.5 h-3.5 text-[#0E254A] shrink-0" />
           <span>Tüm işlemler tarayıcınızda yerel ortamda yürütülür; sunucuya hiçbir veri veya dosya aktarılmaz.</span>
         </p>
-      </div>
+        <a
+          href="https://github.com/bertugaksen/paralegal"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[11px] font-bold text-[#0E254A] hover:underline shrink-0"
+        >
+          Açık Kaynak Denetim (GitHub)
+        </a>
+      </footer>
+
+      {/* İnteraktif KVKK Demosu */}
+      <InteractiveDemoModal
+        isOpen={showDemoModal}
+        onClose={() => setShowDemoModal(false)}
+      />
 
       {/* Tarayıcı Sınırını Aşan Durumlar İçin Masaüstü Yükseltme Modalı */}
       <DesktopUpsellModal
