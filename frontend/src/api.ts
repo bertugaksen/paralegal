@@ -179,7 +179,8 @@ export const api = {
   async scanPDF(
     pdfPath: string,
     filters: FilterSettings,
-    customKeywords: string[] = []
+    customKeywords: string[] = [],
+    signal?: AbortSignal
   ): Promise<{
     entities: RedactionItem[];
     total: number;
@@ -190,6 +191,7 @@ export const api = {
     const res = await apiFetch(`${API_BASE}/api/scan-pdf`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal,
       body: JSON.stringify({
         path: pdfPath,
         filters,
@@ -339,7 +341,8 @@ export const api = {
     outputPath?: string,
     addBookmarks: boolean = true,
     addBatesNumbers: boolean = false,
-    addIndexCover: boolean = false
+    addIndexCover: boolean = false,
+    pageConfigs?: Record<string, { excluded_pages?: number[]; rotations?: Record<number, number> }>
   ): Promise<{ success: boolean; output_path: string; total_pages: number; file_count: number; size_bytes: number; size_formatted: string }> {
     const res = await apiFetch(`${API_BASE}/api/merge-pdfs`, {
       method: 'POST',
@@ -350,6 +353,7 @@ export const api = {
         add_bookmarks: addBookmarks,
         add_bates_numbers: addBatesNumbers,
         add_index_cover: addIndexCover,
+        page_configs: pageConfigs,
       }),
     });
     return safeJson(res, 'PDF birleştirme hatası');

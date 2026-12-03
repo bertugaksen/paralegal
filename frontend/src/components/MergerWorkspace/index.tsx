@@ -15,7 +15,9 @@ import {
   GripVertical,
   BookmarkCheck,
   FileCheck2,
-  ExternalLink
+  ExternalLink,
+  RotateCw,
+  SlidersHorizontal
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { api } from '../../api';
@@ -49,6 +51,8 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
   const [addBookmarks, setAddBookmarks] = useState<boolean>(true);
   const [addBatesNumbers, setAddBatesNumbers] = useState<boolean>(false);
   const [addIndexCover, setAddIndexCover] = useState<boolean>(false);
+  const [pageConfigs, setPageConfigs] = useState<Record<string, { excludedPages: number[]; rotations: Record<number, number> }>>({});
+  const [expandedFile, setExpandedFile] = useState<string | null>(null);
   const [outputDir, setOutputDir] = useState<string | null>(null);
 
   // İşlem Durumu
@@ -344,6 +348,7 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
         const result = await mergePdfsClientSide(orderedFiles, addBookmarks, outFilename, {
           addBatesNumbers,
           addIndexCover,
+          pageConfigs,
         });
         downloadBlob(result.blob, result.filename);
 
@@ -382,7 +387,11 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
         targetOutputPath = `${outputDir}\\${firstStem}_birlestirilmis.pdf`;
       }
 
-      const result = await api.mergePdfs(selectedPaths, targetOutputPath, addBookmarks, addBatesNumbers, addIndexCover);
+      const backendPageConfigs: Record<string, { excluded_pages: number[]; rotations: Record<number, number> }> = {};
+      for (const [k, v] of Object.entries(pageConfigs)) {
+        backendPageConfigs[k] = { excluded_pages: v.excludedPages, rotations: v.rotations };
+      }
+      const result = await api.mergePdfs(selectedPaths, targetOutputPath, addBookmarks, addBatesNumbers, addIndexCover, backendPageConfigs);
 
       setMergedResult({
         output_path: result.output_path,
@@ -646,8 +655,8 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
                   const isItemOver = dragOverIndex === index;
 
                   return (
+                    <React.Fragment key={filePath}>
                     <div
-                      key={filePath}
                       draggable
                       onDragStart={(e) => {
                         e.stopPropagation();
@@ -744,8 +753,23 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
                         </div>
                       </div>
 
-                      {/* Sağ: Eylemler (Yukarı, Aşağı, Kaldır) */}
+                      {/* Sağ: Eylemler (Sayfalar, Yukarı, Aşağı, Kaldır) */}
                       <div className="flex items-center gap-1 shrink-0" onMouseDown={(e) => e.stopPropagation()}>
+                        {(info?.page_count || 0) > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedFile((prev) => (prev === filePath ? null : filePath))}
+                            className={`brutal-btn px-2 py-1.5 text-[11px] font-bold flex items-center gap-1 ${
+                              expandedFile === filePath
+                                ? 'bg-[#0E254A] text-white'
+                                : 'bg-[#F4EFEA] text-[#121316] hover:bg-[#121316] hover:text-white'
+                            }`}
+                            title="Tekil sayfaları 90° döndür veya çıkar"
+                          >
+                            <SlidersHorizontal className="w-3 h-3" />
+                            <span>Sayfalar</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => moveUp(index)}
@@ -776,6 +800,85 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
                         </button>
                       </div>
                     </div>
+
+                    {expandedFile === filePath && (info?.page_count || 0) > 0 && (
+                      <div
+                        className="mt-1 mb-2 p-3 bg-[#FBFBFA] border-2 border-[#121316] brutal-shadow-sm"
+                        onMouseDown={(e) => e.stopPropagation()}
+                      >
+                        <div className="text-[11px] font-bold text-[#575A65] mb-2">
+                          Tekil Sayfa Yönetimi ({fileName}) — Döndür veya birleştirmeden çıkar:
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                          {Array.from({ length: info!.page_count }, (_, pIdx) => {
+                            const pageNum = pIdx + 1;
+                            const cfg = pageConfigs[filePath] || { excludedPages: [], rotations: {} };
+                            const isExcluded = cfg.excludedPages.includes(pageNum);
+                            const rot = cfg.rotations[pageNum] || 0;
+                            return (
+                              <div
+                                key={pageNum}
+                                className={`p-2 border border-[#121316] flex flex-col gap-1.5 text-[11px] ${
+                                  isExcluded ? 'bg-red-50 opacity-60' : 'bg-white'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between font-bold">
+                                  <span className={isExcluded ? 'line-through' : ''}>S.{pageNum}</span>
+                                  {rot > 0 && <span className="text-[10px] text-[#0E254A]">{rot}°</span>}
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={isExcluded}
+                                    onClick={() => {
+                                      setPageConfigs((prev) => {
+                                        const cur = prev[filePath] || { excludedPages: [], rotations: {} };
+                                        const nextRot = ((cur.rotations[pageNum] || 0) + 90) % 360;
+                                        return {
+                                          ...prev,
+                                          [filePath]: {
+                                            ...cur,
+                                            rotations: { ...cur.rotations, [pageNum]: nextRot },
+                                          },
+                                        };
+                                      });
+                                    }}
+                                    className="flex-1 py-0.5 border border-[#121316] bg-[#F4EFEA] hover:bg-[#121316] hover:text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
+                                    title="90° Döndür"
+                                  >
+                                    <RotateCw className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPageConfigs((prev) => {
+                                        const cur = prev[filePath] || { excludedPages: [], rotations: {} };
+                                        const exists = cur.excludedPages.includes(pageNum);
+                                        return {
+                                          ...prev,
+                                          [filePath]: {
+                                            ...cur,
+                                            excludedPages: exists
+                                              ? cur.excludedPages.filter((n) => n !== pageNum)
+                                              : [...cur.excludedPages, pageNum],
+                                          },
+                                        };
+                                      });
+                                    }}
+                                    className={`px-1.5 py-0.5 border border-[#121316] text-[10px] font-bold cursor-pointer ${
+                                      isExcluded ? 'bg-[#0E254A] text-white' : 'bg-[#F4EFEA] hover:bg-red-600 hover:text-white'
+                                    }`}
+                                  >
+                                    {isExcluded ? 'Ekle' : 'Çıkar'}
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                    </React.Fragment>
                   );
                 })}
               </div>

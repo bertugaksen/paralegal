@@ -7,9 +7,9 @@
 
 ## Phases (v1.2)
 
-- [ ] **Phase 6: Derin Backend & Frontend Modülerleştirme** - `msg_converter`, `kvkk_detector`, `RedactorWorkspace` ve `Sidebar` dosyalarını 450 satır altı temiz modüllere ayırmak
-- [ ] **Phase 7: Redactor İleri Adli Ergonomi** - Kategori bazlı toplu onay/kaldır, Beyaz Kutu temiz kazıma ve şablon metinli sansürleme
-- [ ] **Phase 8: Sayfa Yönetimi & Büyük Dosya Performansı** - PDF Birleştirici'de tekil sayfa döndürme/ayıklama ve asenkron KVKK tarama ilerleme takibi
+- [x] **Phase 6: Derin Backend & Frontend Modülerleştirme** - `msg_converter`, `kvkk_detector`, `RedactorWorkspace` ve `Sidebar` dosyalarını temiz modüllere ayırmak
+- [x] **Phase 7: Redactor İleri Adli Ergonomi** - Kategori bazlı toplu onay/kaldır, Beyaz Kutu temiz kazıma ve `[KATEGORİ]` şablon metinli sansürleme
+- [x] **Phase 8: Sayfa Yönetimi & Büyük Dosya Performansı** - PDF Birleştirici'de tekil sayfa döndürme/ayıklama ve `AbortController` destekli KVKK tarama
 
 ## Phase Details
 

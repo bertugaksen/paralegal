@@ -84,9 +84,15 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
 
+export interface PageEditConfig {
+  excludedPages?: number[];
+  rotations?: Record<number, number>;
+}
+
 export interface MergeClientOptions {
   addBatesNumbers?: boolean;
   addIndexCover?: boolean;
+  pageConfigs?: Record<string, PageEditConfig>;
 }
 
 function toWinAnsiSafe(text: string): string {
@@ -125,7 +131,14 @@ export async function mergePdfsClientSide(
       const arrayBuffer = await file.arrayBuffer();
       const srcPdf = await PDFDocument.load(arrayBuffer);
       const pageIndices = srcPdf.getPageIndices();
-      const copiedPages = await mergedPdf.copyPages(srcPdf, pageIndices);
+      const cfg = options?.pageConfigs?.[file.name];
+      const excluded = new Set(cfg?.excludedPages || []);
+      const includedIndices = pageIndices.filter((idx) => !excluded.has(idx + 1));
+      if (includedIndices.length === 0) {
+        continue;
+      }
+
+      const copiedPages = await mergedPdf.copyPages(srcPdf, includedIndices);
 
       const cleanStem = file.name.replace(/\.pdf$/i, '').replace(/_/g, ' ').trim();
       docEntries.push({
@@ -135,7 +148,14 @@ export async function mergePdfsClientSide(
         pageCount: copiedPages.length,
       });
 
-      for (const page of copiedPages) {
+      for (let j = 0; j < copiedPages.length; j++) {
+        const page = copiedPages[j];
+        const origPageNum = includedIndices[j] + 1;
+        const extraRot = cfg?.rotations?.[origPageNum] || 0;
+        if (extraRot !== 0) {
+          const existing = page.getRotation().angle;
+          page.setRotation(degrees((existing + extraRot) % 360));
+        }
         mergedPdf.addPage(page);
       }
       pageOffset += copiedPages.length;

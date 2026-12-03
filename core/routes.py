@@ -321,6 +321,7 @@ class RouteHandler:
         add_bookmarks = data.get("add_bookmarks", True)
         add_bates_numbers = bool(data.get("add_bates_numbers", False))
         add_index_cover = bool(data.get("add_index_cover", False))
+        page_configs = data.get("page_configs")
 
         try:
             res = PDFMerger.merge_pdfs(
@@ -329,6 +330,7 @@ class RouteHandler:
                 add_bookmarks=add_bookmarks,
                 add_bates_numbers=add_bates_numbers,
                 add_index_cover=add_index_cover,
+                page_configs=page_configs,
             )
             self.server._send_json(res)
         except Exception as e:

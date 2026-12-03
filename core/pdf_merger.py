@@ -198,6 +198,7 @@ class PDFMerger:
         progress_callback: Optional[Callable[[int, int, str], None]] = None,
         add_bates_numbers: bool = False,
         add_index_cover: bool = False,
+        page_configs: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         Birden fazla PDF belgesini sıralı olarak tek bir PDF dosyasında birleştirir.
@@ -253,12 +254,19 @@ class PDFMerger:
                     if src_page_count == 0:
                         continue
 
+                    cfg = (page_configs or {}).get(str(p)) or (page_configs or {}).get(input_paths[idx]) or {}
+                    excluded_set = set(int(x) for x in cfg.get("excluded_pages", []) if isinstance(x, (int, str)))
+                    rot_map = {int(k): int(v) for k, v in (cfg.get("rotations") or {}).items()}
+                    included_indices = [i for i in range(src_page_count) if (i + 1) not in excluded_set]
+                    if not included_indices:
+                        continue
+
                     clean_stem = p.stem.replace("_", " ").strip()
                     doc_entries.append({
                         "index": idx + 1,
                         "title": clean_stem,
                         "start_page": current_page_offset + 1,
-                        "page_count": src_page_count,
+                        "page_count": len(included_indices),
                     })
 
                     # Otomatik hiyerarşik yer imi ekleme
@@ -267,18 +275,24 @@ class PDFMerger:
                         combined_toc.append([1, file_bookmark_title, current_page_offset + 1])
 
                         # Kaynak belgenin kendi yer imleri varsa 2. ve sonraki seviye olarak koru
-                        try:
-                            src_toc = src_doc.get_toc()
-                            if src_toc:
-                                for item in src_toc:
-                                    lvl, title, pnum = item[0], item[1], item[2]
-                                    combined_toc.append([lvl + 1, title, current_page_offset + pnum])
-                        except Exception:
-                            pass
+                        if not excluded_set:
+                            try:
+                                src_toc = src_doc.get_toc()
+                                if src_toc:
+                                    for item in src_toc:
+                                        lvl, title, pnum = item[0], item[1], item[2]
+                                        combined_toc.append([lvl + 1, title, current_page_offset + pnum])
+                            except Exception:
+                                pass
 
-                    # Sayfaları hedef belgeye ekle
-                    merged_doc.insert_pdf(src_doc)
-                    current_page_offset += src_page_count
+                    # Sayfaları tekil döndürme ve ayıklama ayarlarıyla hedef belgeye ekle
+                    for p_i in included_indices:
+                        merged_doc.insert_pdf(src_doc, from_page=p_i, to_page=p_i)
+                        rot_deg = rot_map.get(p_i + 1, 0) % 360
+                        if rot_deg:
+                            inserted_page = merged_doc[-1]
+                            inserted_page.set_rotation((inserted_page.rotation + rot_deg) % 360)
+                    current_page_offset += len(included_indices)
                 finally:
                     src_doc.close()
 

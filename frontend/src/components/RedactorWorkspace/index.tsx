@@ -56,6 +56,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
   const [isSealingModalOpen, setIsSealingModalOpen] = useState<boolean>(false);
   const [showUpsellModal, setShowUpsellModal] = useState<boolean>(false);
   const [isRunningOcr, setIsRunningOcr] = useState<boolean>(false);
+  const scanAbortRef = useRef<AbortController | null>(null);
 
   const selectedRedactionIdRef = useRef<string | null>(selectedRedactionId);
   useEffect(() => {
@@ -410,11 +411,17 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
     }
   }, [initialPdfPath]);
 
-  // Otomatik Tarama
+  // Otomatik Tarama (AbortController destekli)
   const triggerScan = async (path: string, currentFilters: FilterSettings, currentWhitelist: string[]) => {
+    if (scanAbortRef.current) {
+      scanAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    scanAbortRef.current = controller;
     setIsScanning(true);
     try {
-      const res = await api.scanPDF(path, currentFilters);
+      const res = await api.scanPDF(path, currentFilters, [], controller.signal);
+      if (controller.signal.aborted) return;
       if (res.is_scanned !== undefined) {
         setPdfMeta((prev) => prev ? {
           ...prev,
@@ -429,9 +436,12 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
       });
       setRedactions(filtered);
     } catch (err: any) {
+      if (err?.name === 'AbortError') return;
       console.error('Tarama hatası:', err);
     } finally {
-      setIsScanning(false);
+      if (scanAbortRef.current === controller) {
+        setIsScanning(false);
+      }
     }
   };
 

@@ -315,3 +315,18 @@ test('mergePdfsClientSide: Supports Bates page numbering and Index Cover page', 
   assert.equal(res.totalPages, 4);
   assert.equal(res.filename, 'bates_fihrist.pdf');
 });
+
+test('mergePdfsClientSide: Supports per-page exclusion and 90-degree rotation', async () => {
+  const pdf1 = await createTestPdfFile('multi.pdf', 3);
+  const res = await mergePdfsClientSide([pdf1], false, 'edited.pdf', {
+    pageConfigs: {
+      'multi.pdf': {
+        excludedPages: [2],
+        rotations: { 3: 90 },
+      },
+    },
+  });
+  assert.equal(res.totalPages, 2);
+  const loaded = await PDFDocument.load(await res.blob.arrayBuffer());
+  assert.equal(loaded.getPage(1).getRotation().angle, 90);
+});
