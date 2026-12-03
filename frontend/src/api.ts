@@ -216,7 +216,7 @@ export const api = {
     outputPath: string,
     redactions: RedactionItem[],
     color: 'black' | 'white' = 'black',
-    overlay: 'none' | 'redacted' = 'none',
+    overlay: 'none' | 'redacted' | 'category' = 'none',
     attachCertificate: boolean = false
   ): Promise<any> {
     const res = await apiFetch(`${API_BASE}/api/apply-redactions`, {

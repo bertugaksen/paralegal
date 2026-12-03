@@ -62,7 +62,7 @@ export function useRedactorState() {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [redactionColor, setRedactionColor] = useState<'black' | 'white'>('black');
-  const [redactionOverlay, setRedactionOverlay] = useState<'none' | 'redacted'>('none');
+  const [redactionOverlay, setRedactionOverlay] = useState<'none' | 'redacted' | 'category'>('none');
   const [sidebarTab, setSidebarTab] = useState<'data' | 'settings'>('data');
   const [dataScope, setDataScope] = useState<'current_page' | 'all_pages'>('current_page');
   const [loadedPages, setLoadedPages] = useState<Record<number, boolean>>({});

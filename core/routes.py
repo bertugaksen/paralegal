@@ -236,10 +236,23 @@ class RouteHandler:
         output_path = data.get("output_path")
         redactions = data.get("redactions", [])
         fill_color = (0.0, 0.0, 0.0) if data.get("color", "black") == "black" else (1.0, 1.0, 1.0)
-        overlay_text = "[SANSÜRLENDİ]" if data.get("overlay", "none") == "redacted" else None
+        overlay_mode = data.get("overlay", "none")
+        overlay_text = (
+            "[SANSÜRLENDİ]" if overlay_mode == "redacted"
+            else ("__CATEGORY__" if overlay_mode == "category" else None)
+        )
         attach_certificate = data.get("attach_certificate", False)
 
-        formatted = [{"page_number": i.get("page_number", 0), "rect": tuple(i.get("rect", [0,0,0,0])), "value": i.get("value", ""), "approved": i.get("approved", True)} for i in redactions]
+        formatted = [
+            {
+                "page_number": i.get("page_number", 0),
+                "rect": tuple(i.get("rect", [0, 0, 0, 0])),
+                "value": i.get("value", ""),
+                "category": i.get("category", "SANSÜRLENDİ"),
+                "approved": i.get("approved", True),
+            }
+            for i in redactions
+        ]
 
         try:
             res = PDFRedactor.apply_redactions_to_pdf(input_path, output_path, formatted, fill_color, overlay_text, attach_certificate=attach_certificate)

@@ -1408,7 +1408,11 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                               >
                                 {item.approved ? (
                                   <span className={`text-[9px] font-black tracking-wider uppercase select-none truncate px-0.5 pointer-events-none ${textStyle}`}>
-                                    {redactionOverlay === 'redacted' ? '[SANSÜRLENDİ]' : ''}
+                                    {redactionOverlay === 'redacted'
+                                      ? '[SANSÜRLENDİ]'
+                                      : redactionOverlay === 'category'
+                                        ? `[${item.category}]`
+                                        : ''}
                                   </span>
                                 ) : (
                                   <div className="w-1.5 h-1.5 bg-[#1E3A8A] rounded-full pointer-events-none" />

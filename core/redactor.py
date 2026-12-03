@@ -83,10 +83,16 @@ class PDFRedactor:
 
                 r = fitz.Rect(rect_coords)
 
+                if text_overlay == "__CATEGORY__":
+                    cat_label = str(itm.get("category") or "SANSÜRLENDİ").upper()
+                    annot_text = f"[{cat_label}]"
+                else:
+                    annot_text = text_overlay if text_overlay else ""
+
                 # Sansür açıklama (annotation) ekle
                 annot = page.add_redact_annot(
                     r,
-                    text=text_overlay if text_overlay else "",
+                    text=annot_text,
                     fontsize=font_size,
                     fill=fill_color,
                     align=fitz.TEXT_ALIGN_CENTER,
