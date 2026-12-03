@@ -58,8 +58,9 @@ Hassas hukuki evraklar hiçbir koşulda buluta veya harici sunuculara yüklenmez
 ## Next Milestone Goals (v1.2)
 
 - `core/msg_converter.py` ve `core/kvkk_detector.py` dosyalarının alt modüllere bölünmesi (`ARCH-06`)
-- `RedactorWorkspace` kategori bazlı toplu onay/kaldır ve beyaz kutu sansür stili (`UI-01`)
-- `RedactorWorkspace/index.tsx` ve `Sidebar.tsx` ileri modülerleştirme
+- `RedactorWorkspace/index.tsx` ve `Sidebar.tsx` ileri modülerleştirme (`ARCH-08`)
+- `RedactorWorkspace` kategori bazlı toplu onay/kaldır, beyaz kutu ve şablon sansür stili (`UI-01`, `UI-02`)
+- PDF Birleştirici'de tekil sayfa döndürme/ayıklama + büyük dosyalar için ilerleme takipli KVKK tarama (`PDF-03`, `PERF-03`)
 
 ---
 *Last updated: 2026-12-03 after v1.1 milestone completion*
