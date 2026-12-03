@@ -50,5 +50,16 @@ Hassas hukuki evraklar hiçbir koşulda buluta veya harici sunuculara yüklenmez
 | Masaüstü ve Web eşit öncelikte | Bates/Fihrist hem `PDFMerger` hem `clientPdfEngine.ts` içinde paralel sunulacak | — Pending |
 | `strict: true` ve modüler hook/servis mimarisi | Derleme anında tip güvenliği ve gerçek test edilebilirlik sağlar | — Pending |
 
+## Current State (v1.1.0 Shipped — 2026-12-03)
+
+- **Yayınlanan Sürüm:** [Paralegal v1.1.0](https://github.com/bertugaksen/paralegal/releases/tag/v1.1.0) (Windows Kurucu `181.2 MB` + Canlı Web `paralegal-nu.vercel.app`)
+- **Test Güvencesi:** `324` Python `pytest`, `37` Node frontend testi, `tsc --strict` 0 hata, Playwright E2E doğrulaması.
+
+## Next Milestone Goals (v1.2)
+
+- `core/msg_converter.py` ve `core/kvkk_detector.py` dosyalarının alt modüllere bölünmesi (`ARCH-06`)
+- `RedactorWorkspace` kategori bazlı toplu onay/kaldır ve beyaz kutu sansür stili (`UI-01`)
+- `RedactorWorkspace/index.tsx` ve `Sidebar.tsx` ileri modülerleştirme
+
 ---
-*Last updated: 2026-12-02 after /gsd-new-project initialization*
+*Last updated: 2026-12-03 after v1.1 milestone completion*
