@@ -4,7 +4,7 @@
 ; =====================================================================
 
 #define MyAppName "Paralegal"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Paralegal Hukuk Teknolojileri"
 #define MyAppSupportURL "mailto:antinkuntinyazilim@gmail.com"
 #define MyAppExeName "Paralegal.exe"

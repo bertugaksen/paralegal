@@ -3,12 +3,12 @@
   "redirects": [
     {
       "source": "/downloads/Paralegal_Setup.exe",
-      "destination": "https://github.com/bertugaksen/paralegal/releases/download/v1.1.0/Paralegal_Setup.exe",
+      "destination": "https://github.com/bertugaksen/paralegal/releases/download/v1.2.0/Paralegal_Setup.exe",
       "permanent": false
     },
     {
       "source": "/downloads/:path*",
-      "destination": "https://github.com/bertugaksen/paralegal/releases/download/v1.1.0/Paralegal_Setup.exe",
+      "destination": "https://github.com/bertugaksen/paralegal/releases/download/v1.2.0/Paralegal_Setup.exe",
       "permanent": false
     }
   ],
