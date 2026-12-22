@@ -19,7 +19,7 @@ import {
   RotateCw,
   SlidersHorizontal
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, Reorder } from 'motion/react';
 import { api } from '../../api';
 import { useToast } from '../../context/ToastContext';
 import { PDFInfo } from '../../types';
@@ -28,6 +28,8 @@ import { mergePdfsClientSide, downloadBlob, formatBytes } from '../../services/c
 import { PDFDocument } from 'pdf-lib';
 import { DesktopUpsellModal } from '../DesktopUpsellModal';
 import { MergerSuccessModal, MergedResultInfo } from './components/MergerSuccessModal';
+import { SplitPreviewModal } from './components/SplitPreviewModal';
+import { ReorderablePdfCard } from './components/ReorderablePdfCard';
 import { useListReorder } from '../../hooks/useFileReorder';
 
 interface MergerWorkspaceProps {
@@ -59,6 +61,7 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
   const [isMerging, setIsMerging] = useState<boolean>(false);
   const [mergeProgress, setMergeProgress] = useState<string>('');
   const [mergedResult, setMergedResult] = useState<MergedResultInfo | null>(null);
+  const [showSplitModal, setShowSplitModal] = useState<boolean>(false);
 
   // Sürükle & Bırak Durumları
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -398,13 +401,25 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
         total_pages: result.total_pages,
         file_count: result.file_count,
         size_formatted: result.size_formatted,
+        under_uyap_limit: result.under_uyap_limit,
+        uyap_limit_formatted: result.uyap_limit_formatted,
+        compression_tier: result.compression_tier,
+        split_plan: result.split_plan ?? null,
       });
 
-      toast({
-        title: 'Birleştirme Tamamlandı',
-        description: `${result.file_count} adet PDF başarıyla birleştirildi (${result.total_pages} sayfa).`,
-        type: 'success',
-      });
+      if (result.under_uyap_limit === false) {
+        toast({
+          title: 'UYAP Boyut Sınırı Aşıldı',
+          description: `Çıktı ${result.size_formatted}. Okunabilir sıkıştırma yeterli olmadı; belge sınırlarından bölebilirsiniz.`,
+          type: 'warning',
+        });
+      } else {
+        toast({
+          title: 'Birleştirme Tamamlandı',
+          description: `${result.file_count} adet PDF başarıyla birleştirildi (${result.total_pages} sayfa).`,
+          type: 'success',
+        });
+      }
     } catch (e: any) {
       toast({
         title: 'Birleştirme Hatası',
@@ -418,7 +433,7 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4EFEA] text-[#121316]">
+    <div className="h-full w-full flex flex-col bg-[#F4EFEA] text-[#121316] overflow-hidden">
       {/* Gizli Tarayıcı Dosya Seçici */}
       <input
         ref={fileInputRef}
@@ -471,8 +486,9 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
         </div>
       </header>
 
-      {/* Ana Çalışma Alanı */}
-      <main className="flex-1 max-w-5xl w-full mx-auto p-6 md:p-8 flex flex-col justify-between">
+      {/* Ana Çalışma Alanı (Kendi içinde kaydırılabilir orta bölme) */}
+      <div className="flex-1 min-h-0 overflow-y-auto">
+      <main className="max-w-5xl w-full mx-auto p-6 md:p-8 flex flex-col justify-between">
         {selectedPaths.length === 0 ? (
           /* Single Expansive Drag & Drop Zone (Boş Durum) */
           <div
@@ -647,249 +663,67 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
                 </span>
               </div>
 
-              <div className="space-y-2">
-                {selectedPaths.map((filePath, index) => {
-                  const fileName = filePath.split(/[/\\]/).pop() || filePath;
-                  const info = pdfInfos[filePath];
-                  const isItemDragged = draggedIndex === index;
-                  const isItemOver = dragOverIndex === index;
-
-                  return (
-                    <React.Fragment key={filePath}>
-                    <div
-                      draggable
-                      onDragStart={(e) => {
-                        e.stopPropagation();
-                        setDraggedIndex(index);
-                        e.dataTransfer.effectAllowed = 'move';
-                        e.dataTransfer.setData('text/plain', String(index));
-                        e.dataTransfer.setData('application/x-paralegal-reorder', String(index));
-                      }}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        e.dataTransfer.dropEffect = 'move';
-                        if (dragOverIndex !== index) setDragOverIndex(index);
-                      }}
-                      onDragLeave={(e) => {
-                        e.stopPropagation();
-                        if (dragOverIndex === index) setDragOverIndex(null);
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        const rawIdx = e.dataTransfer.getData('application/x-paralegal-reorder') || e.dataTransfer.getData('text/plain');
-                        const fromIdx = draggedIndex !== null ? draggedIndex : parseInt(rawIdx, 10);
-                        if (!isNaN(fromIdx) && fromIdx !== index && fromIdx >= 0 && fromIdx < selectedPaths.length) {
-                          setSelectedPaths((prev) => {
-                            const next = [...prev];
-                            const [moved] = next.splice(fromIdx, 1);
-                            next.splice(index, 0, moved);
-                            return next;
-                          });
-                        }
-                        setDraggedIndex(null);
-                        setDragOverIndex(null);
-                      }}
-                      onDragEnd={() => {
-                        setDraggedIndex(null);
-                        setDragOverIndex(null);
-                      }}
-                      className={`p-3.5 border-2 bg-[#FFFFFF] flex items-center justify-between brutal-shadow-sm transition-all select-none ${
-                        isItemDragged
-                          ? 'opacity-40 border-dashed border-[#1E3A8A] bg-[#1E3A8A]/5 scale-[0.99]'
-                          : isItemOver
-                          ? 'border-[#1E3A8A] bg-[#1E3A8A]/10 ring-2 ring-[#1E3A8A]'
-                          : 'border-[#121316] hover:border-[#1E3A8A]'
-                      }`}
-                    >
-                      {/* Sol: Tutamak, Sıra No, İkon ve Bilgiler */}
-                      <div className="flex items-center gap-3 min-w-0 flex-1 pr-4">
-                        <div
-                          className="cursor-grab active:cursor-grabbing text-[#575A65] hover:text-[#121316] p-1 -ml-1 transition-colors shrink-0"
-                          title="Sıralamayı değiştirmek için sürükleyip bırakın"
-                        >
-                          <GripVertical className="w-4 h-4" />
-                        </div>
-
-                        <div className="w-7 h-7 bg-[#121316] text-white flex items-center justify-center text-xs font-black shrink-0 font-mono">
-                          {index + 1}
-                        </div>
-
-                        <div className="w-10 h-10 bg-[#F4EFEA] border border-[#121316] flex items-center justify-center shrink-0">
-                          <FileText className="w-5 h-5 text-[#1E3A8A]" />
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                            <span className="px-1.5 py-0.2 bg-[#121316] text-white border border-[#121316] text-[10px] font-black font-mono">
-                              PDF
-                            </span>
-
-                            {info && (
-                              <>
-                                <span className="text-[10px] font-bold px-1.5 py-0.2 bg-[#F4EFEA] border border-[#121316] text-[#121316]">
-                                  {info.page_count} Sayfa
-                                </span>
-                                <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 bg-[#F4EFEA] border border-[#121316] text-[#121316]">
-                                  {info.size_formatted}
-                                </span>
-                              </>
-                            )}
-
-                            {info?.is_encrypted && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.2 bg-red-100 text-red-700 border border-red-300">
-                                Şifreli Belge
-                              </span>
-                            )}
-                          </div>
-
-                          <p className="text-xs font-bold text-[#121316] truncate" title={filePath}>
-                            {fileName}
-                          </p>
-                          <p className="text-[10px] text-[#575A65] truncate font-mono" title={filePath}>
-                            {filePath}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Sağ: Eylemler (Sayfalar, Yukarı, Aşağı, Kaldır) */}
-                      <div className="flex items-center gap-1 shrink-0" onMouseDown={(e) => e.stopPropagation()}>
-                        {(info?.page_count || 0) > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setExpandedFile((prev) => (prev === filePath ? null : filePath))}
-                            className={`brutal-btn px-2 py-1.5 text-[11px] font-bold flex items-center gap-1 ${
-                              expandedFile === filePath
-                                ? 'bg-[#0E254A] text-white'
-                                : 'bg-[#F4EFEA] text-[#121316] hover:bg-[#121316] hover:text-white'
-                            }`}
-                            title="Tekil sayfaları 90° döndür veya çıkar"
-                          >
-                            <SlidersHorizontal className="w-3 h-3" />
-                            <span>Sayfalar</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => moveUp(index)}
-                          disabled={index === 0}
-                          className="brutal-btn p-1.5 bg-[#F4EFEA] text-[#121316] hover:bg-[#121316] hover:text-white text-xs disabled:opacity-30 disabled:hover:bg-[#F4EFEA] disabled:hover:text-[#121316]"
-                          title="Yukarı Taşı"
-                        >
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => moveDown(index)}
-                          disabled={index === selectedPaths.length - 1}
-                          className="brutal-btn p-1.5 bg-[#F4EFEA] text-[#121316] hover:bg-[#121316] hover:text-white text-xs disabled:opacity-30 disabled:hover:bg-[#F4EFEA] disabled:hover:text-[#121316]"
-                          title="Aşağı Taşı"
-                        >
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => removeFile(index)}
-                          className="brutal-btn p-1.5 bg-[#F4EFEA] text-red-600 hover:bg-red-600 hover:text-white text-xs"
-                          title="Listeden Kaldır"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {expandedFile === filePath && (info?.page_count || 0) > 0 && (
-                      <div
-                        className="mt-1 mb-2 p-3 bg-[#FBFBFA] border-2 border-[#121316] brutal-shadow-sm"
-                        onMouseDown={(e) => e.stopPropagation()}
-                      >
-                        <div className="text-[11px] font-bold text-[#575A65] mb-2">
-                          Tekil Sayfa Yönetimi ({fileName}) — Döndür veya birleştirmeden çıkar:
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                          {Array.from({ length: info!.page_count }, (_, pIdx) => {
-                            const pageNum = pIdx + 1;
-                            const cfg = pageConfigs[filePath] || { excludedPages: [], rotations: {} };
-                            const isExcluded = cfg.excludedPages.includes(pageNum);
-                            const rot = cfg.rotations[pageNum] || 0;
-                            return (
-                              <div
-                                key={pageNum}
-                                className={`p-2 border border-[#121316] flex flex-col gap-1.5 text-[11px] ${
-                                  isExcluded ? 'bg-red-50 opacity-60' : 'bg-white'
-                                }`}
-                              >
-                                <div className="flex items-center justify-between font-bold">
-                                  <span className={isExcluded ? 'line-through' : ''}>S.{pageNum}</span>
-                                  {rot > 0 && <span className="text-[10px] text-[#0E254A]">{rot}°</span>}
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    disabled={isExcluded}
-                                    onClick={() => {
-                                      setPageConfigs((prev) => {
-                                        const cur = prev[filePath] || { excludedPages: [], rotations: {} };
-                                        const nextRot = ((cur.rotations[pageNum] || 0) + 90) % 360;
-                                        return {
-                                          ...prev,
-                                          [filePath]: {
-                                            ...cur,
-                                            rotations: { ...cur.rotations, [pageNum]: nextRot },
-                                          },
-                                        };
-                                      });
-                                    }}
-                                    className="flex-1 py-0.5 border border-[#121316] bg-[#F4EFEA] hover:bg-[#121316] hover:text-white flex items-center justify-center disabled:opacity-40 cursor-pointer"
-                                    title="90° Döndür"
-                                  >
-                                    <RotateCw className="w-3 h-3" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setPageConfigs((prev) => {
-                                        const cur = prev[filePath] || { excludedPages: [], rotations: {} };
-                                        const exists = cur.excludedPages.includes(pageNum);
-                                        return {
-                                          ...prev,
-                                          [filePath]: {
-                                            ...cur,
-                                            excludedPages: exists
-                                              ? cur.excludedPages.filter((n) => n !== pageNum)
-                                              : [...cur.excludedPages, pageNum],
-                                          },
-                                        };
-                                      });
-                                    }}
-                                    className={`px-1.5 py-0.5 border border-[#121316] text-[10px] font-bold cursor-pointer ${
-                                      isExcluded ? 'bg-[#0E254A] text-white' : 'bg-[#F4EFEA] hover:bg-red-600 hover:text-white'
-                                    }`}
-                                  >
-                                    {isExcluded ? 'Ekle' : 'Çıkar'}
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
+              <Reorder.Group
+                axis="y"
+                values={selectedPaths}
+                onReorder={setSelectedPaths}
+                className="space-y-2 p-0 m-0"
+              >
+                {selectedPaths.map((filePath, index) => (
+                  <ReorderablePdfCard
+                    key={filePath}
+                    filePath={filePath}
+                    index={index}
+                    totalCount={selectedPaths.length}
+                    info={pdfInfos[filePath]}
+                    isExpanded={expandedFile === filePath}
+                    pageConfig={pageConfigs[filePath]}
+                    onToggleExpand={() =>
+                      setExpandedFile((prev) => (prev === filePath ? null : filePath))
+                    }
+                    onMoveUp={() => moveUp(index)}
+                    onMoveDown={() => moveDown(index)}
+                    onRemove={() => removeFile(index)}
+                    onRotatePage={(pageNum) => {
+                      setPageConfigs((prev) => {
+                        const cur = prev[filePath] || { excludedPages: [], rotations: {} };
+                        const nextRot = ((cur.rotations[pageNum] || 0) + 90) % 360;
+                        return {
+                          ...prev,
+                          [filePath]: {
+                            ...cur,
+                            rotations: { ...cur.rotations, [pageNum]: nextRot },
+                          },
+                        };
+                      });
+                    }}
+                    onToggleExcludePage={(pageNum) => {
+                      setPageConfigs((prev) => {
+                        const cur = prev[filePath] || { excludedPages: [], rotations: {} };
+                        const exists = cur.excludedPages.includes(pageNum);
+                        return {
+                          ...prev,
+                          [filePath]: {
+                            ...cur,
+                            excludedPages: exists
+                              ? cur.excludedPages.filter((n) => n !== pageNum)
+                              : [...cur.excludedPages, pageNum],
+                          },
+                        };
+                      });
+                    }}
+                  />
+                ))}
+              </Reorder.Group>
             </div>
           </div>
         )}
       </main>
+      </div>
 
-      {/* Yapışkan Alt Eylem Paneli (Sticky Bottom Dock) */}
+      {/* Alt Eylem Paneli (Normal flex satırı — liste kartlarının üstüne asla binmez) */}
       {selectedPaths.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF] border-t-2 border-[#121316] p-4 brutal-shadow">
+        <div className="shrink-0 z-40 bg-[#FFFFFF] border-t-2 border-[#121316] p-4 brutal-shadow">
           <div className="max-w-5xl xl:max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
             {/* Sol: Hedef Klasör (Masaüstü) veya Yerel Bilgi (Web) */}
             <div className="flex items-center gap-3">
@@ -947,9 +781,25 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
         mergedResult={mergedResult}
         onClose={() => setMergedResult(null)}
         onOpenInRedactor={onOpenInRedactor}
+        onOpenSplitModal={() => setShowSplitModal(true)}
         onRequireDesktop={() => setShowUpsellModal(true)}
         onErrorToast={(title, description) => toast({ title, description, type: 'error' })}
       />
+
+      {/* Belge Sınırı Korumalı PDF Bölme Modalı */}
+      {mergedResult && (
+        <SplitPreviewModal
+          isOpen={showSplitModal}
+          sourcePath={mergedResult.output_path}
+          totalPages={mergedResult.total_pages}
+          sourceSizeFormatted={mergedResult.size_formatted}
+          uyapLimitFormatted={mergedResult.uyap_limit_formatted}
+          initialPlan={mergedResult.split_plan ?? null}
+          onClose={() => setShowSplitModal(false)}
+          onErrorToast={(title, description) => toast({ title, description, type: 'error' })}
+          onSuccessToast={(title, description) => toast({ title, description, type: 'success' })}
+        />
+      )}
 
       {/* Web Ortamında Masaüstü Yükseltme Modalı */}
       <DesktopUpsellModal

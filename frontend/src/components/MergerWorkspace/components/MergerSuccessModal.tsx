@@ -1,20 +1,26 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { FileCheck2, ExternalLink, Check, Shield } from 'lucide-react';
+import { FileCheck2, ExternalLink, Check, Shield, AlertTriangle, Scissors } from 'lucide-react';
 import { api } from '../../../api';
 import { isWebMode } from '../../../services/environment';
+import { SplitPlan } from '../../../types';
 
 export interface MergedResultInfo {
   output_path: string;
   total_pages: number;
   file_count: number;
   size_formatted: string;
+  under_uyap_limit?: boolean;
+  uyap_limit_formatted?: string;
+  compression_tier?: string;
+  split_plan?: SplitPlan | null;
 }
 
 interface MergerSuccessModalProps {
   mergedResult: MergedResultInfo | null;
   onClose: () => void;
   onOpenInRedactor?: (path: string) => void;
+  onOpenSplitModal?: () => void;
   onRequireDesktop: () => void;
   onErrorToast: (title: string, description: string) => void;
 }
@@ -23,9 +29,12 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
   mergedResult,
   onClose,
   onOpenInRedactor,
+  onOpenSplitModal,
   onRequireDesktop,
   onErrorToast,
 }) => {
+  const exceedsUyap = mergedResult?.under_uyap_limit === false;
+
   return (
     <AnimatePresence>
       {mergedResult && (
@@ -36,19 +45,38 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             className="w-full max-w-lg bg-[#FFFFFF] border-2 border-[#121316] brutal-shadow p-6 sm:p-8"
           >
-            <div className="w-12 h-12 bg-emerald-100 border-2 border-emerald-600 text-emerald-700 flex items-center justify-center mb-4">
-              <FileCheck2 className="w-6 h-6" />
+            <div
+              className={`w-12 h-12 border-2 flex items-center justify-center mb-4 ${
+                exceedsUyap
+                  ? 'bg-amber-100 border-amber-600 text-amber-800'
+                  : 'bg-emerald-100 border-emerald-600 text-emerald-700'
+              }`}
+            >
+              {exceedsUyap ? <AlertTriangle className="w-6 h-6" /> : <FileCheck2 className="w-6 h-6" />}
             </div>
 
             <h3 className="text-xl font-black text-[#121316] mb-2 tracking-tight">
-              Dava Dosyası Başarıyla Birleştirildi!
+              {exceedsUyap
+                ? 'Birleştirildi — UYAP Sınırı Aşıldı!'
+                : 'Dava Dosyası Başarıyla Birleştirildi!'}
             </h3>
 
             <p className="text-xs text-[#575A65] mb-4 font-medium">
-              {isWebMode()
+              {exceedsUyap
+                ? `Dosya okunabilirlik alt sınırına kadar sıkıştırıldı ancak ${mergedResult.size_formatted} boyutunda kaldı (güvenli UYAP tavanı: ${mergedResult.uyap_limit_formatted || '9.8 MB'}). Belge bütünlüğünü koruyarak parçalara bölebilirsiniz.`
+                : isWebMode()
                 ? 'Tüm belgeler seçtiğiniz sırada tek bir PDF dosyasında birleştirildi.'
                 : 'Tüm belgeler seçtiğiniz sırada, tıklanabilir yer imleriyle ve UYAP uyumlu formatta tek bir dosyada birleştirildi.'}
             </p>
+
+            {exceedsUyap && (
+              <div className="mb-4 p-3 bg-amber-50 border-2 border-amber-600 text-amber-900 text-xs font-bold flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Bu dosya bu hâliyle UYAP'a yüklenemez. Belge sınırlarını bozmadan bölme ekranını açın.
+                </span>
+              </div>
+            )}
 
             <div className="p-3 bg-[#F4EFEA] border border-[#121316] mb-6 space-y-1.5 text-xs font-mono">
               <div className="flex justify-between">
@@ -61,7 +89,10 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-[#575A65]">Dosya Boyutu:</span>
-                <span className="font-bold text-[#121316]">{mergedResult.size_formatted}</span>
+                <span className={`font-bold ${exceedsUyap ? 'text-red-700' : 'text-emerald-800'}`}>
+                  {mergedResult.size_formatted}
+                  {exceedsUyap ? ` (> ${mergedResult.uyap_limit_formatted || '9.8 MB'})` : ''}
+                </span>
               </div>
               <div
                 className="pt-1.5 border-t border-[#121316]/10 text-[11px] truncate text-[#121316]"
@@ -72,6 +103,17 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2.5">
+              {exceedsUyap && onOpenSplitModal && !isWebMode() && (
+                <button
+                  type="button"
+                  onClick={onOpenSplitModal}
+                  className="brutal-btn flex-1 py-2.5 px-3 bg-[#0E254A] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#121316]"
+                >
+                  <Scissors className="w-3.5 h-3.5" />
+                  <span>Belge Sınırlarından Böl</span>
+                </button>
+              )}
+
               {!isWebMode() ? (
                 <button
                   type="button"

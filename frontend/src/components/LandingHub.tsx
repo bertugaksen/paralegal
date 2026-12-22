@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Shield,
   Layers,
+  Scissors,
   UploadCloud,
   Check,
   X,
@@ -217,7 +218,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`w-full h-full flex flex-col justify-between p-6 sm:p-8 md:p-10 max-w-5xl xl:max-w-6xl mx-auto bg-[#FBFBFA] text-[#16171A] select-none transition-colors duration-150 ${
+      className={`w-full min-h-full flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-5 md:px-10 md:py-6 max-w-5xl xl:max-w-6xl mx-auto bg-[#FBFBFA] text-[#16171A] select-none transition-colors duration-150 ${
         isDragOver ? 'bg-[#F3EFEA]' : ''
       }`}
     >
@@ -287,13 +288,13 @@ export const LandingHub: React.FC<LandingHubProps> = ({
       </motion.div>
 
       {/* Ana Çalışma Alanı: Sıvı Dropzone + Hızlı Eylemler */}
-      <div className="my-auto py-5 sm:py-7 w-full flex flex-col gap-6">
+      <div className="my-auto py-3 sm:py-4 w-full flex flex-col gap-4 sm:gap-5">
         {/* AKILLI BIRAKMA ALANI (AMBIENT INGESTION DROPZONE) */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, delay: 0.05 }}
-          className={`w-full rounded-none border-2 border-dashed p-6 sm:p-8 flex flex-col items-center justify-center text-center transition-all duration-150 cursor-pointer ${
+          className={`w-full rounded-none border-2 border-dashed p-5 sm:p-6 flex flex-col items-center justify-center text-center transition-all duration-150 cursor-pointer ${
             isDragOver
               ? 'border-[#0E254A] bg-[#FFFFFF] brutal-shadow'
               : 'border-[rgba(22,23,26,0.22)] bg-[#FFFFFF] hover:border-[#16171A] brutal-shadow-sm'
@@ -477,7 +478,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
             <div className="flex-1 h-[1px] bg-[rgba(22,23,26,0.1)]" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
             {/* Kart 1: Belge Anonimleştir */}
             <div
               role="button"
@@ -518,7 +519,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                   }
                 }
               }}
-              className="brutal-card-interactive p-4 sm:p-5 bg-[#FFFFFF] flex flex-col justify-between min-h-[160px] group"
+              className="brutal-card-interactive p-4 bg-[#FFFFFF] flex flex-col justify-between min-h-[132px] group"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -553,7 +554,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
               tabIndex={0}
               onClick={() => onSelectMode('converter')}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelectMode('converter')}
-              className="brutal-card-interactive p-4 sm:p-5 bg-[#FFFFFF] flex flex-col justify-between min-h-[160px] group"
+              className="brutal-card-interactive p-4 bg-[#FFFFFF] flex flex-col justify-between min-h-[132px] group"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -588,7 +589,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
               tabIndex={0}
               onClick={() => onSelectMode('merger')}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelectMode('merger')}
-              className="brutal-card-interactive p-4 sm:p-5 bg-[#FFFFFF] flex flex-col justify-between min-h-[160px] group"
+              className="brutal-card-interactive p-4 bg-[#FFFFFF] flex flex-col justify-between min-h-[132px] group"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -609,6 +610,46 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                 </h3>
                 <p className="text-[11px] text-[#5A5D66] leading-relaxed">
                   Çoklu belgeleri sıralı ve yer imli tek PDF yapın.
+                </p>
+              </div>
+              <div className="mt-3 flex items-center text-xs font-bold text-[#0E254A] gap-1 group-hover:translate-x-1 transition-transform">
+                <span>Aç</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+
+            {/* Kart 4: PDF Ayırıcı */}
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => (isWebMode() ? setShowUpsellModal(true) : onSelectMode('splitter'))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  if (isWebMode()) setShowUpsellModal(true);
+                  else onSelectMode('splitter');
+                }
+              }}
+              className="brutal-card-interactive p-4 bg-[#FFFFFF] flex flex-col justify-between min-h-[132px] group"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-9 h-9 bg-[#F3EFEA] border border-[#16171A] flex items-center justify-center text-[#16171A] group-hover:bg-[#0E254A] group-hover:text-white transition-colors shrink-0">
+                    <Scissors className="w-5 h-5" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {isWebMode() && (
+                      <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-[#F3EFEA] border border-[#16171A] text-[#5A5D66]">
+                        Masaüstü
+                      </span>
+                    )}
+                    <span className="kbd-cap">4</span>
+                  </div>
+                </div>
+                <h3 className="text-base font-black text-[#16171A] mb-1 group-hover:text-[#0E254A] transition-colors">
+                  PDF Ayırıcı
+                </h3>
+                <p className="text-[11px] text-[#5A5D66] leading-relaxed">
+                  Büyük dosyaları UYAP 9.8 MB sınırına veya sayfa aralığına göre bölün.
                 </p>
               </div>
               <div className="mt-3 flex items-center text-xs font-bold text-[#0E254A] gap-1 group-hover:translate-x-1 transition-transform">

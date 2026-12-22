@@ -20,6 +20,7 @@ from core.excel_converter import ExcelConverter
 from core.word_converter import WordConverter
 from core.msg_converter import MsgConverter
 from core.pdf_merger import PDFMerger
+from core.pdf_splitter import PDFSplitter
 from core.kvkk_detector import KVKKDetector
 from core.redactor import PDFRedactor
 from core.dialog_utils import (
@@ -336,6 +337,59 @@ class RouteHandler:
         except Exception as e:
             self.server._send_json({"error": str(e)}, 500)
 
+    def split_pdf_preview(self, path: str, data: Dict[str, Any]):
+        pdf_path = data.get("path")
+        if not pdf_path or not os.path.exists(pdf_path):
+            self.server._send_json({"error": "PDF dosyası bulunamadı"}, 404)
+            return
+
+        max_bytes = data.get("max_bytes")
+        try:
+            limit = int(max_bytes) if max_bytes else PDFSplitter.SAFE_MAX_BYTES
+            res = PDFSplitter.suggest_page_splits(pdf_path, max_bytes=limit)
+            self.server._send_json(res)
+        except Exception as e:
+            self.server._send_json({"error": str(e)}, 500)
+
+    def split_pdf(self, path: str, data: Dict[str, Any]):
+        source_path = data.get("source_path")
+        if not source_path or not os.path.exists(source_path):
+            self.server._send_json({"error": "Bölünecek PDF dosyası bulunamadı"}, 404)
+            return
+
+        output_dir = data.get("output_dir")
+        base_name = data.get("base_name")
+        groups = data.get("groups")
+        ranges_str = data.get("ranges_str")
+        max_bytes = data.get("max_bytes")
+        limit = int(max_bytes) if max_bytes else PDFSplitter.SAFE_MAX_BYTES
+
+        try:
+            if groups and isinstance(groups, list):
+                res = PDFSplitter.split_by_groups(
+                    source_pdf_path=source_path,
+                    groups=groups,
+                    output_dir=output_dir,
+                    base_name=base_name,
+                    max_bytes=limit,
+                )
+            elif ranges_str:
+                res = PDFSplitter.split_by_ranges(
+                    source_pdf_path=source_path,
+                    ranges_str=str(ranges_str),
+                    output_dir=output_dir,
+                    base_name=base_name,
+                    max_bytes=limit,
+                )
+            else:
+                self.server._send_json({"error": "Bölme için groups veya ranges_str gereklidir"}, 400)
+                return
+            self.server._send_json(res)
+        except ValueError as ve:
+            self.server._send_json({"error": str(ve)}, 400)
+        except Exception as e:
+            self.server._send_json({"error": str(e)}, 500)
+
     def ocr_pdf(self, path: str, data: Dict[str, Any]):
         pdf_path = data.get("path")
         if not pdf_path or not os.path.exists(pdf_path):
@@ -596,6 +650,8 @@ class RouteHandler:
             "/api/convert-email": self.convert_msg,
             "/api/convert-images": self.convert_images,
             "/api/merge-pdfs": self.merge_pdfs,
+            "/api/split-pdf-preview": self.split_pdf_preview,
+            "/api/split-pdf": self.split_pdf,
             "/api/ocr-pdf": self.ocr_pdf,
             "/api/pdf-info": self.pdf_info,
             "/api/upload-file": self.upload_file,

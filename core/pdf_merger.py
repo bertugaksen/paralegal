@@ -358,14 +358,46 @@ class PDFMerger:
         finally:
             merged_doc.close()
 
-        # UYAP 10 MB Dosya Boyutu Koruması
+        # UYAP 9.8 MB Güvenli Dosya Boyutu Koruması (sonucu artık yutmuyoruz)
+        uyap_opt: Dict[str, Any] = {
+            "optimized": False,
+            "final_size": os.path.getsize(output_path) if os.path.exists(output_path) else 0,
+            "under_uyap_limit": True,
+            "uyap_limit_bytes": 0,
+            "compression_tier": "none",
+        }
         try:
             from core.redactor import PDFRedactor
-            PDFRedactor.optimize_for_uyap_if_needed(output_path)
-        except Exception:
-            pass
+            uyap_opt = PDFRedactor.optimize_for_uyap_if_needed(output_path)
+        except Exception as exc:
+            get_logger("pdf_merger").warning("UYAP boyut optimizasyonu sırasında hata: %s", exc)
 
         final_size = os.path.getsize(output_path) if os.path.exists(output_path) else 0
+        limit_bytes = uyap_opt.get("uyap_limit_bytes") or 0
+        if not limit_bytes:
+            from core.redactor import PDFRedactor
+            limit_bytes = PDFRedactor.UYAP_SAFE_MAX_BYTES
+        under_uyap_limit = final_size <= limit_bytes
+
+        # Eğer evrak fihristi kapağı eklendiyse doc_entries sayfa numaraları 1 kaydırılmış olmalı
+        final_doc_entries = (
+            [{**e, "start_page": e["start_page"] + 1} for e in doc_entries]
+            if add_index_cover and doc_entries
+            else doc_entries
+        )
+
+        # Sınır hâlâ aşılıyorsa belge sınırlarını koruyan otomatik bölme planı hazırla
+        split_plan = None
+        if not under_uyap_limit and final_doc_entries:
+            try:
+                from core.pdf_splitter import PDFSplitter
+                split_plan = PDFSplitter.build_document_boundary_plan(
+                    pdf_path=output_path,
+                    doc_entries=final_doc_entries,
+                    max_bytes=limit_bytes,
+                )
+            except Exception as exc:
+                get_logger("pdf_merger").warning("Belge sınırı bölme planı üretilemedi: %s", exc)
 
         return {
             "success": True,
@@ -373,5 +405,12 @@ class PDFMerger:
             "total_pages": current_page_offset,
             "file_count": len(valid_paths),
             "size_bytes": final_size,
-            "size_formatted": cls.format_size(final_size)
+            "size_formatted": cls.format_size(final_size),
+            "under_uyap_limit": under_uyap_limit,
+            "uyap_limit_bytes": limit_bytes,
+            "uyap_limit_formatted": cls.format_size(limit_bytes),
+            "compression_tier": uyap_opt.get("compression_tier", "none"),
+            "uyap_optimized": uyap_opt.get("optimized", False),
+            "doc_entries": final_doc_entries,
+            "split_plan": split_plan,
         }

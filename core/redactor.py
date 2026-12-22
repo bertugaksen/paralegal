@@ -180,16 +180,113 @@ class PDFRedactor:
     redact_pdf = apply_redactions_to_pdf
 
     UYAP_MAX_BYTES = 10 * 1024 * 1024  # 10 MB UYAP yükleme sınırı
+    UYAP_SAFE_MAX_BYTES = int(9.8 * 1024 * 1024)  # Güvenli pay bırakılmış 9.8 MB tavan
 
     @classmethod
-    def optimize_for_uyap_if_needed(cls, pdf_path: str, max_bytes: int = UYAP_MAX_BYTES) -> Dict[str, Any]:
+    def _recompress_pdf_images(
+        cls,
+        src_path: str,
+        dst_path: str,
+        quality: int,
+        max_dim: int,
+        grayscale: bool = False,
+    ) -> bool:
+        """PDF içindeki görselleri yeniden boyutlandırıp JPEG olarak sıkıştırır."""
+        import io
+        from PIL import Image
+
+        doc = fitz.open(src_path)
+        processed_xrefs = set()
+        modified = False
+        try:
+            for page in doc:
+                for img_info in page.get_images(full=True):
+                    xref = img_info[0]
+                    if xref in processed_xrefs:
+                        continue
+                    processed_xrefs.add(xref)
+
+                    try:
+                        base_image = doc.extract_image(xref)
+                        if not base_image or "image" not in base_image:
+                            continue
+
+                        raw_bytes = base_image["image"]
+                        pil_img = Image.open(io.BytesIO(raw_bytes))
+
+                        w, h = pil_img.size
+                        if max(w, h) > max_dim:
+                            scale = max_dim / float(max(w, h))
+                            new_size = (max(1, int(w * scale)), max(1, int(h * scale)))
+                            pil_img = pil_img.resize(new_size, Image.Resampling.LANCZOS)
+
+                        if grayscale:
+                            if pil_img.mode in ("RGBA", "LA", "P"):
+                                bg = Image.new("RGB", pil_img.size, (255, 255, 255))
+                                rgba = pil_img.convert("RGBA")
+                                bg.paste(rgba, mask=rgba.split()[3])
+                                pil_img = bg.convert("L")
+                            elif pil_img.mode != "L":
+                                pil_img = pil_img.convert("L")
+                        else:
+                            if pil_img.mode in ("RGBA", "LA", "P"):
+                                bg = Image.new("RGB", pil_img.size, (255, 255, 255))
+                                rgba = pil_img.convert("RGBA")
+                                bg.paste(rgba, mask=rgba.split()[3])
+                                pil_img = bg
+                            elif pil_img.mode != "RGB":
+                                pil_img = pil_img.convert("RGB")
+
+                        out_buf = io.BytesIO()
+                        pil_img.save(out_buf, format="JPEG", quality=quality, optimize=True)
+                        new_bytes = out_buf.getvalue()
+
+                        # Küçük görsellerin yeniden kodlama sonrası şişmesini önle
+                        if len(new_bytes) < len(raw_bytes) or max(w, h) > max_dim or grayscale:
+                            page.replace_image(xref, stream=new_bytes)
+                            modified = True
+                    except Exception:
+                        continue
+
+            if modified:
+                doc.set_metadata({})
+                doc.save(
+                    dst_path,
+                    garbage=4,
+                    deflate=True,
+                    deflate_images=True,
+                    deflate_fonts=True,
+                    clean=True,
+                )
+        finally:
+            doc.close()
+
+        return modified
+
+    @classmethod
+    def optimize_for_uyap_if_needed(
+        cls,
+        pdf_path: str,
+        max_bytes: int = UYAP_SAFE_MAX_BYTES,
+    ) -> Dict[str, Any]:
         """
-        Eğer üretilen PDF dosyası UYAP'ın 10 MB sınırını aşıyorsa,
-        metin okunabilirliğini ve adli netliğini bozmadan görselleri
-        kademeli olarak optimize edip boyutu 10 MB altına çeker.
+        Eğer üretilen PDF dosyası güvenli UYAP sınırını (varsayılan 9.8 MB) aşıyorsa:
+        1. Gereksiz nesne ve meta verileri temizler.
+        2. Renkli JPEG kademeli sıkıştırma uygular.
+        3. Hâlâ sınırı aşıyorsa adli okunabilirliği koruyarak gri tonlama kademesine geçer.
+        Okunabilirlik alt sınırında hâlâ büyükse under_uyap_limit=False döndürür.
         """
+        import shutil
+
         if not os.path.exists(pdf_path):
-            return {"optimized": False, "final_size": 0, "under_uyap_limit": True}
+            return {
+                "optimized": False,
+                "original_size": 0,
+                "final_size": 0,
+                "under_uyap_limit": True,
+                "uyap_limit_bytes": max_bytes,
+                "compression_tier": "none",
+            }
 
         initial_size = os.path.getsize(pdf_path)
         if initial_size <= max_bytes:
@@ -198,81 +295,90 @@ class PDFRedactor:
                 "original_size": initial_size,
                 "final_size": initial_size,
                 "under_uyap_limit": True,
+                "uyap_limit_bytes": max_bytes,
+                "compression_tier": "none",
             }
 
         temp_opt_path = pdf_path + ".uyap_tmp.pdf"
         current_size = initial_size
+        applied_tier = "none"
 
-        for quality, max_dim in [(80, 1800), (70, 1500), (60, 1200)]:
+        # Aşama 0: Meta veri & deflate temizliği (görsel kaybı sıfır)
+        try:
+            doc = fitz.open(pdf_path)
             try:
-                import io
-                from PIL import Image
-                import shutil
+                doc.set_metadata({})
+                doc.save(
+                    temp_opt_path,
+                    garbage=4,
+                    deflate=True,
+                    deflate_images=True,
+                    deflate_fonts=True,
+                    clean=True,
+                )
+            finally:
+                doc.close()
 
-                doc = fitz.open(pdf_path)
-                processed_xrefs = set()
-                modified = False
+            if os.path.exists(temp_opt_path):
+                new_size = os.path.getsize(temp_opt_path)
+                if new_size < current_size:
+                    shutil.move(temp_opt_path, pdf_path)
+                    current_size = new_size
+                    applied_tier = "metadata"
+        except Exception as exc:
+            get_logger("redactor").warning("UYAP meta veri temizliğinde hata: %s", exc)
+        finally:
+            if os.path.exists(temp_opt_path):
+                try:
+                    os.remove(temp_opt_path)
+                except OSError:
+                    pass
 
-                for page in doc:
-                    for img_info in page.get_images():
-                        xref = img_info[0]
-                        if xref in processed_xrefs:
-                            continue
-                        processed_xrefs.add(xref)
+        if current_size <= max_bytes:
+            return {
+                "optimized": current_size < initial_size,
+                "original_size": initial_size,
+                "final_size": current_size,
+                "under_uyap_limit": True,
+                "uyap_limit_bytes": max_bytes,
+                "compression_tier": applied_tier,
+            }
 
-                        try:
-                            base_image = doc.extract_image(xref)
-                            if not base_image or "image" not in base_image:
-                                continue
+        # Kademeli sıkıştırma: Önce renkli, yetmezse okunabilir gri tonlama
+        tiers = [
+            ("color", False, 80, 1800),
+            ("color", False, 70, 1500),
+            ("color", False, 60, 1200),
+            ("color", False, 50, 1100),
+            ("grayscale", True, 65, 1400),
+            ("grayscale", True, 55, 1200),
+            ("grayscale", True, 45, 1000),
+            ("grayscale", True, 38, 900),
+        ]
 
-                            pil_img = Image.open(io.BytesIO(base_image["image"]))
+        for tier_name, grayscale, quality, max_dim in tiers:
+            try:
+                modified = cls._recompress_pdf_images(
+                    src_path=pdf_path,
+                    dst_path=temp_opt_path,
+                    quality=quality,
+                    max_dim=max_dim,
+                    grayscale=grayscale,
+                )
+                if not modified:
+                    break
 
-                            w, h = pil_img.size
-                            if max(w, h) > max_dim:
-                                scale = max_dim / float(max(w, h))
-                                new_size = (int(w * scale), int(h * scale))
-                                pil_img = pil_img.resize(new_size, Image.Resampling.LANCZOS)
-
-                            if pil_img.mode in ("RGBA", "P"):
-                                bg = Image.new("RGB", pil_img.size, (255, 255, 255))
-                                if pil_img.mode == "RGBA":
-                                    bg.paste(pil_img, mask=pil_img.split()[3])
-                                else:
-                                    bg.paste(pil_img)
-                                pil_img = bg
-                            elif pil_img.mode != "RGB":
-                                pil_img = pil_img.convert("RGB")
-
-                            out_buf = io.BytesIO()
-                            pil_img.save(out_buf, format="JPEG", quality=quality, optimize=True)
-                            page.replace_image(xref, stream=out_buf.getvalue())
-                            modified = True
-                        except Exception:
-                            continue
-
-                if modified:
-                    doc.save(
-                        temp_opt_path,
-                        garbage=4,
-                        deflate=True,
-                        deflate_images=True,
-                        deflate_fonts=True,
-                        clean=True,
-                    )
-                    doc.close()
-
+                if os.path.exists(temp_opt_path):
                     new_size = os.path.getsize(temp_opt_path)
                     if new_size < current_size:
                         shutil.move(temp_opt_path, pdf_path)
                         current_size = new_size
+                        applied_tier = tier_name
 
-                    if current_size <= max_bytes:
-                        break
-                else:
-                    doc.close()
+                if current_size <= max_bytes:
                     break
             except Exception as exc:
-                get_logger("redactor").warning("UYAP 10 MB optimizasyon adımında hata: %s", exc)
+                get_logger("redactor").warning("UYAP sıkıştırma adımında hata (%s/%s): %s", quality, max_dim, exc)
                 break
             finally:
                 if os.path.exists(temp_opt_path):
@@ -286,6 +392,8 @@ class PDFRedactor:
             "original_size": initial_size,
             "final_size": current_size,
             "under_uyap_limit": current_size <= max_bytes,
+            "uyap_limit_bytes": max_bytes,
+            "compression_tier": applied_tier,
         }
 
     @classmethod

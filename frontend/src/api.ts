@@ -1,4 +1,14 @@
-import { FilterSettings, PDFMeta, RedactionItem, FileSizeInfo, PDFInfo } from './types';
+import {
+  FilterSettings,
+  PDFMeta,
+  RedactionItem,
+  FileSizeInfo,
+  PDFInfo,
+  SplitGroup,
+  SplitPlan,
+  SplitPreviewResponse,
+  SplitExecuteResponse,
+} from './types';
 
 const API_BASE = window.location.port === '3000' ? 'http://127.0.0.1:52410' : '';
 
@@ -343,7 +353,20 @@ export const api = {
     addBatesNumbers: boolean = false,
     addIndexCover: boolean = false,
     pageConfigs?: Record<string, { excluded_pages?: number[]; rotations?: Record<number, number> }>
-  ): Promise<{ success: boolean; output_path: string; total_pages: number; file_count: number; size_bytes: number; size_formatted: string }> {
+  ): Promise<{
+    success: boolean;
+    output_path: string;
+    total_pages: number;
+    file_count: number;
+    size_bytes: number;
+    size_formatted: string;
+    under_uyap_limit?: boolean;
+    uyap_limit_bytes?: number;
+    uyap_limit_formatted?: string;
+    compression_tier?: string;
+    uyap_optimized?: boolean;
+    split_plan?: SplitPlan | null;
+  }> {
     const res = await apiFetch(`${API_BASE}/api/merge-pdfs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -375,6 +398,31 @@ export const api = {
       body: JSON.stringify({ path }),
     });
     return safeJson(res, 'PDF bilgisi alınamadı');
+  },
+
+  async splitPdfPreview(path: string, maxBytes?: number): Promise<SplitPreviewResponse> {
+    const res = await apiFetch(`${API_BASE}/api/split-pdf-preview`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, max_bytes: maxBytes }),
+    });
+    return safeJson(res, 'PDF bölme önizlemesi alınamadı');
+  },
+
+  async splitPdf(params: {
+    source_path: string;
+    groups?: SplitGroup[];
+    ranges_str?: string;
+    output_dir?: string;
+    base_name?: string;
+    max_bytes?: number;
+  }): Promise<SplitExecuteResponse> {
+    const res = await apiFetch(`${API_BASE}/api/split-pdf`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    return safeJson(res, 'PDF bölme işlemi başarısız oldu');
   },
 
   async getFileSizes(paths: string[]): Promise<FileSizeInfo[]> {

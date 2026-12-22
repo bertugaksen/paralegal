@@ -1,4 +1,4 @@
-export type WorkspaceMode = 'hub' | 'redactor' | 'converter' | 'merger';
+export type WorkspaceMode = 'hub' | 'redactor' | 'converter' | 'merger' | 'splitter';
 
 export interface RedactionItem {
   id: string;
@@ -62,4 +62,66 @@ export interface PDFInfo {
   is_encrypted?: boolean;
   has_toc?: boolean;
   title?: string;
+}
+
+export interface SplitGroup {
+  label: string;
+  start_page: number;
+  end_page: number;
+  page_count?: number;
+  estimated_bytes?: number;
+  estimated_formatted?: string;
+  documents?: string[];
+  oversized?: boolean;
+}
+
+export interface SplitPlan {
+  groups: SplitGroup[];
+  documents?: Array<{
+    index: number;
+    title: string;
+    start_page: number;
+    end_page: number;
+    page_count: number;
+    estimated_bytes: number;
+    estimated_formatted: string;
+    oversized: boolean;
+  }>;
+  has_oversized_document?: boolean;
+  uyap_limit_bytes?: number;
+}
+
+export interface SplitPartResult {
+  index: number;
+  label: string;
+  output_path: string;
+  filename: string;
+  start_page: number;
+  end_page: number;
+  page_count: number;
+  size_bytes: number;
+  size_formatted: string;
+  under_uyap_limit: boolean;
+  compression_tier?: string;
+}
+
+export interface SplitPreviewResponse {
+  path: string;
+  filename: string;
+  total_pages: number;
+  size_bytes: number;
+  size_formatted: string;
+  uyap_limit_bytes: number;
+  under_uyap_limit: boolean;
+  suggested_groups: SplitGroup[];
+}
+
+export interface SplitExecuteResponse {
+  success: boolean;
+  source_path: string;
+  output_dir: string;
+  part_count: number;
+  parts: SplitPartResult[];
+  all_under_uyap_limit: boolean;
+  uyap_limit_bytes: number;
 }
