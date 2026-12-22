@@ -1426,25 +1426,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                   <div className="w-1.5 h-1.5 bg-[#18312B] rounded-full pointer-events-none" />
                                 )}
 
-                                {/* Uçan Önizleme Bilgi Kartı (Hover & Select Tooltip) */}
-                                <div className={`transition-all duration-150 pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 bg-[#1D2421] text-[#F6F4EF] text-[10px] font-bold px-2 py-1 rounded shadow-2xl whitespace-nowrap z-50 border border-white/20 flex items-center gap-1.5 ${
-                                  isSelected || isHovered
-                                    ? 'opacity-100 scale-100'
-                                    : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100'
-                                }`}>
-                                  <span className="text-[9px] px-1 py-0.2 bg-[#18312B] text-white font-mono rounded">
-                                    {catName}
-                                  </span>
-                                  <span className="max-w-[200px] truncate">{item.value || '(Seçili Alan)'}</span>
-                                  <span className={`text-[9px] font-mono font-bold ${item.approved ? 'text-emerald-400' : 'text-amber-300'}`}>
-                                    ({item.approved ? 'Sansürlenecek' : 'Hariç'})
-                                  </span>
-                                  <span className="text-[9px] font-mono text-zinc-400 pl-1 border-l border-white/20">
-                                    {Math.round(item.rect[2] - item.rect[0])}×{Math.round(item.rect[3] - item.rect[1])} pt
-                                  </span>
-                                </div>
-
-                                {/* 4 Köşe Neo-Brutalist Boyutlandırma Tutamakları (Resize Handles) */}
+                                {/* 4 Köşe Boyutlandırma Tutamakları (Resize Handles) */}
                                 {showHandles && (
                                   <>
                                     {/* Sol-Üst */}
@@ -1453,7 +1435,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sol-Üst"
                                       className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nwse-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[7px] h-[7px] rounded-full bg-white border border-[#18312B] shadow-sm group-hover/handle:scale-125 transition-transform" />
                                     </div>
 
                                     {/* Sağ-Üst */}
@@ -1462,7 +1444,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sağ-Üst"
                                       className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nesw-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[7px] h-[7px] rounded-full bg-white border border-[#18312B] shadow-sm group-hover/handle:scale-125 transition-transform" />
                                     </div>
 
                                     {/* Sol-Alt */}
@@ -1471,7 +1453,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sol-Alt"
                                       className="absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nesw-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[7px] h-[7px] rounded-full bg-white border border-[#18312B] shadow-sm group-hover/handle:scale-125 transition-transform" />
                                     </div>
 
                                     {/* Sağ-Alt */}
@@ -1480,7 +1462,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sağ-Alt"
                                       className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nwse-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[7px] h-[7px] rounded-full bg-white border border-[#18312B] shadow-sm group-hover/handle:scale-125 transition-transform" />
                                     </div>
                                   </>
                                 )}
