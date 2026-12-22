@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   ArrowLeft,
   Scissors,
@@ -140,25 +140,25 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFBFA] text-[#121316] flex flex-col">
+    <div className="min-h-screen bg-[#F6F4EF] text-[#1D2421] flex flex-col">
       {/* Header */}
-      <header className="h-14 border-b-2 border-[#121316] bg-[#FFFFFF] px-4 sm:px-6 flex items-center justify-between shrink-0">
+      <header className="h-14 border-b border-[#C4623D]/45 bg-[#FFFFFF] px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-[0_1px_3px_rgba(24,49,43,0.04)]">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onBackToHub}
-            className="brutal-btn px-3 py-1.5 bg-[#F4EFEA] text-xs font-bold flex items-center gap-1.5 hover:bg-[#121316] hover:text-white"
+            className="brutal-btn px-3 py-1.5 bg-[#F6F4EF] text-xs font-bold flex items-center gap-1.5 hover:bg-[#1D2421] hover:text-white"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Ana Ekran</span>
           </button>
-          <div className="h-5 w-px bg-[#121316]/20" />
+          <div className="h-5 w-px bg-[#1D2421]/20" />
           <div className="flex items-center gap-2">
-            <Scissors className="w-4 h-4 text-[#0E254A]" />
+            <Scissors className="w-4 h-4 text-[#18312B]" />
             <h1 className="text-sm font-black tracking-tight">UYAP PDF Ayırıcı</h1>
           </div>
         </div>
-        <span className="text-[11px] font-mono font-bold px-2 py-0.5 bg-[#F4EFEA] border border-[#121316]">
+        <span className="text-[11px] font-mono font-bold px-2 py-0.5 bg-[#F6F4EF] border border-[#1D2421]">
           Güvenli Tavan: 9.8 MB
         </span>
       </header>
@@ -166,15 +166,15 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
       {/* Main Content */}
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-8 space-y-6">
         {/* Step 1: Select PDF */}
-        <section className="bg-[#FFFFFF] border-2 border-[#121316] brutal-shadow p-5 sm:p-6">
+        <section className="bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] brutal-shadow p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 bg-[#F3EFEA] border border-[#121316] flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5 text-[#0E254A]" />
+              <div className="w-10 h-10 bg-[#EEEBE3] border border-[#1D2421] flex items-center justify-center shrink-0">
+                <FileText className="w-5 h-5 text-[#18312B]" />
               </div>
               <div>
-                <h2 className="text-sm font-black text-[#121316]">1. Bölünecek PDF Dosyası</h2>
-                <p className="text-xs text-[#575A65]">
+                <h2 className="text-sm font-black text-[#1D2421]">1. Bölünecek PDF Dosyası</h2>
+                <p className="text-xs text-[#555B56]">
                   Büyük dava dosyanızı seçin; sayfa aralıkları UYAP 9.8 MB sınırına göre otomatik analiz edilir.
                 </p>
               </div>
@@ -183,7 +183,7 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
               type="button"
               onClick={handleChooseFile}
               disabled={isLoading}
-              className="brutal-btn px-4 py-2 bg-[#0E254A] text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#121316] shrink-0"
+              className="brutal-btn px-4 py-2 bg-[#18312B] text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-[#1D2421] shrink-0"
             >
               {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderOpen className="w-3.5 h-3.5" />}
               <span>{selectedPath ? 'Farklı PDF Seç' : 'PDF Seç'}</span>
@@ -191,8 +191,8 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
           </div>
 
           {preview && (
-            <div className="mt-4 p-3 bg-[#F4EFEA] border border-[#121316] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-              <span className="font-bold text-[#121316] truncate max-w-md" title={preview.path}>
+            <div className="mt-4 p-3 bg-[#F6F4EF] border border-[#1D2421] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+              <span className="font-bold text-[#1D2421] truncate max-w-md" title={preview.path}>
                 {preview.filename}
               </span>
               <div className="flex items-center gap-3">
@@ -214,8 +214,8 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
 
         {/* Step 2: Split Mode */}
         {preview && (
-          <section className="bg-[#FFFFFF] border-2 border-[#121316] brutal-shadow p-5 sm:p-6 space-y-4">
-            <h2 className="text-sm font-black text-[#121316]">2. Bölme Yöntemi</h2>
+          <section className="bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] brutal-shadow p-5 sm:p-6 space-y-4">
+            <h2 className="text-sm font-black text-[#1D2421]">2. Bölme Yöntemi</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
@@ -223,15 +223,15 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
                 onClick={() => setMode('auto')}
                 className={`p-3 border-2 text-left transition-colors ${
                   mode === 'auto'
-                    ? 'border-[#0E254A] bg-[#0E254A]/5'
-                    : 'border-[#121316] bg-[#FFFFFF] hover:bg-[#F4EFEA]'
+                    ? 'border-[#18312B] bg-[#18312B]/5'
+                    : 'border-[#1D2421] bg-[#FFFFFF] hover:bg-[#F6F4EF]'
                 }`}
               >
-                <div className="flex items-center gap-2 text-xs font-black text-[#121316]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#0E254A]" />
+                <div className="flex items-center gap-2 text-xs font-black text-[#1D2421]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#18312B]" />
                   <span>Otomatik UYAP Önerisi (9.8 MB)</span>
                 </div>
-                <p className="text-[11px] text-[#575A65] mt-1">
+                <p className="text-[11px] text-[#555B56] mt-1">
                   {preview.suggested_groups.length} parçalık en uygun aralık önerildi.
                 </p>
               </button>
@@ -241,15 +241,15 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
                 onClick={() => setMode('custom')}
                 className={`p-3 border-2 text-left transition-colors ${
                   mode === 'custom'
-                    ? 'border-[#0E254A] bg-[#0E254A]/5'
-                    : 'border-[#121316] bg-[#FFFFFF] hover:bg-[#F4EFEA]'
+                    ? 'border-[#18312B] bg-[#18312B]/5'
+                    : 'border-[#1D2421] bg-[#FFFFFF] hover:bg-[#F6F4EF]'
                 }`}
               >
-                <div className="flex items-center gap-2 text-xs font-black text-[#121316]">
-                  <Scissors className="w-3.5 h-3.5 text-[#0E254A]" />
+                <div className="flex items-center gap-2 text-xs font-black text-[#1D2421]">
+                  <Scissors className="w-3.5 h-3.5 text-[#18312B]" />
                   <span>Özel Sayfa Aralıkları</span>
                 </div>
-                <p className="text-[11px] text-[#575A65] mt-1">
+                <p className="text-[11px] text-[#555B56] mt-1">
                   Delil bütünlüğüne göre tam sayfa numaralarını kendin gir.
                 </p>
               </button>
@@ -263,7 +263,7 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
                       className={`p-2.5 border flex items-center justify-between text-xs font-mono ${
                         grp.oversized
                           ? 'border-red-600 bg-red-50'
-                          : 'border-[#121316] bg-[#F4EFEA]'
+                          : 'border-[#1D2421] bg-[#F6F4EF]'
                       }`}
                     >
                       <span className="font-bold">{grp.label}</span>
@@ -288,7 +288,7 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-bold text-[#121316] mb-1.5">
+                <label className="block text-xs font-bold text-[#1D2421] mb-1.5">
                   Sayfa Aralıkları (virgülle ayırın, örn: 1-10, 11-22, 23-{preview.total_pages})
                 </label>
                 <input
@@ -296,16 +296,16 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
                   value={customRanges}
                   onChange={(e) => setCustomRanges(e.target.value)}
                   placeholder={`1-10, 11-${preview.total_pages}`}
-                  className="w-full px-3 py-2 border-2 border-[#121316] bg-white text-xs font-mono font-bold focus:outline-none focus:border-[#0E254A]"
+                  className="w-full px-3 py-2 border border-[rgba(24,49,43,0.16)] bg-white text-xs font-mono font-bold focus:outline-none focus:border-[#18312B]"
                 />
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#121316]/15">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#1D2421]/15">
               <button
                 type="button"
                 onClick={handleChooseOutputDir}
-                className="brutal-btn px-3 py-2 bg-[#F4EFEA] text-[#121316] text-xs font-bold flex items-center gap-1.5 hover:bg-[#121316] hover:text-white"
+                className="brutal-btn px-3 py-2 bg-[#F6F4EF] text-[#1D2421] text-xs font-bold flex items-center gap-1.5 hover:bg-[#1D2421] hover:text-white"
               >
                 <FolderOpen className="w-3.5 h-3.5" />
                 <span>{outputDir ? `Hedef: ${outputDir.split(/[/\\]/).pop()}` : 'Hedef Klasör Seç'}</span>
@@ -315,7 +315,7 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
                 type="button"
                 onClick={handleExecuteSplit}
                 disabled={isSplitting || (mode === 'custom' && !customRanges.trim())}
-                className="brutal-btn px-5 py-2.5 bg-[#0E254A] text-white text-xs font-bold flex items-center gap-2 hover:bg-[#121316] disabled:opacity-60"
+                className="brutal-btn px-5 py-2.5 bg-[#18312B] text-white text-xs font-bold flex items-center gap-2 hover:bg-[#1D2421] disabled:opacity-60"
               >
                 {isSplitting ? (
                   <>
@@ -335,9 +335,9 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
 
         {/* Step 3: Results */}
         {result && (
-          <section className="bg-[#FFFFFF] border-2 border-[#121316] brutal-shadow p-5 sm:p-6 space-y-3">
+          <section className="bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] brutal-shadow p-5 sm:p-6 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-black text-[#121316]">
+              <h2 className="text-sm font-black text-[#1D2421]">
                 Oluşturulan Parçalar ({result.part_count})
               </h2>
               <button
@@ -349,7 +349,7 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
                     toast({ title: 'Klasör Açılamadı', description: 'Hedef klasör açılamadı.', type: 'error' });
                   }
                 }}
-                className="brutal-btn px-3 py-1.5 bg-[#121316] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#0E254A]"
+                className="brutal-btn px-3 py-1.5 bg-[#1D2421] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#18312B]"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Klasörde Göster</span>
@@ -360,11 +360,11 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
               {result.parts.map((part) => (
                 <div
                   key={part.index}
-                  className="p-3 bg-[#F4EFEA] border border-[#121316] flex items-center justify-between gap-3 text-xs font-mono"
+                  className="p-3 bg-[#F6F4EF] border border-[#1D2421] flex items-center justify-between gap-3 text-xs font-mono"
                 >
                   <div className="min-w-0">
-                    <div className="font-bold text-[#121316] truncate">{part.filename}</div>
-                    <div className="text-[11px] text-[#575A65]">
+                    <div className="font-bold text-[#1D2421] truncate">{part.filename}</div>
+                    <div className="text-[11px] text-[#555B56]">
                       Sayfa {part.start_page}-{part.end_page} ({part.page_count} sayfa)
                     </div>
                   </div>

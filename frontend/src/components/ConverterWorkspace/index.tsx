@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useConverterState } from './hooks/useConverterState';
 
 import {
@@ -458,7 +458,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4EFEA] text-[#121316]">
+    <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#1D2421]">
       {/* Gizli Tarayıcı Dosya Seçici */}
       <input
         ref={fileInputRef}
@@ -476,18 +476,18 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
       />
 
       {/* Top Header */}
-      <header className="h-16 border-b-2 border-[#121316] bg-[#FFFFFF] px-6 flex items-center justify-between shrink-0">
+      <header className="h-14 border-b border-[#C4623D]/45 bg-[#FFFFFF] px-6 flex items-center justify-between shrink-0 shadow-[0_1px_3px_rgba(24,49,43,0.04)]">
         <div className="flex items-center gap-4">
           <button
             onClick={onBackToHub}
-            className="brutal-btn px-3 py-1.5 bg-[#F4EFEA] hover:bg-[#121316] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+            className="brutal-btn px-3 py-1.5 bg-[#F6F4EF] hover:bg-[#1D2421] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Ana Menü</span>
           </button>
-          <div className="h-5 w-[1.5px] bg-[#121316]/20" />
+          <div className="h-5 w-[1.5px] bg-[#1D2421]/20" />
           <div className="flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-[#121316]" />
+            <FileSpreadsheet className="w-5 h-5 text-[#1D2421]" />
             <h2 className="font-black text-sm tracking-tight">Belge & Tablo Dönüştürücü</h2>
           </div>
         </div>
@@ -503,7 +503,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                 (Object.values(clientThumbnailsRef.current) as string[]).forEach((url) => URL.revokeObjectURL(url));
                 setClientThumbnails({});
               }}
-              className="text-xs font-bold text-[#575A65] hover:text-[#121316] flex items-center gap-1 underline"
+              className="text-xs font-bold text-[#555B56] hover:text-[#1D2421] flex items-center gap-1 underline"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Listeyi Temizle</span>
@@ -531,24 +531,24 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
               onDrop={handleDropFiles}
               className={`brutal-card p-12 text-center bg-[#FFFFFF] cursor-pointer transition-all border-2 border-dashed ${
                 isDragging
-                  ? 'border-[#1E3A8A] bg-[#1E3A8A]/5 ring-4 ring-[#1E3A8A]/20'
-                  : 'border-[#121316] hover:border-[#1E3A8A]'
+                  ? 'border-[#18312B] bg-[#18312B]/5 ring-4 ring-[#18312B]/20'
+                  : 'border-[#1D2421] hover:border-[#18312B]'
               }`}
             >
               <div className={`w-20 h-20 border-2 flex items-center justify-center mx-auto mb-6 brutal-shadow-sm transition-colors ${
-                isDragging ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]' : 'bg-[#F4EFEA] border-[#121316] text-[#121316]'
+                isDragging ? 'bg-[#18312B] text-white border-[#18312B]' : 'bg-[#F6F4EF] border-[#1D2421] text-[#1D2421]'
               }`}>
                 <FileSpreadsheet className="w-10 h-10" />
               </div>
 
-              <h3 className="text-2xl font-black text-[#121316] mb-2">
+              <h3 className="text-2xl font-black text-[#1D2421] mb-2">
                 {isDragging ? 'Dosyaları Buraya Bırakın' : 'Dönüştürülecek dosyayı seçin.'}
               </h3>
-              <p className="text-sm text-[#575A65] max-w-lg mx-auto mb-6 font-medium">
+              <p className="text-sm text-[#555B56] max-w-lg mx-auto mb-6 font-medium">
                 Word (.docx, .doc), Excel (.xlsx, .xls), E-Posta (.eml, .msg, .pst, .ost, .mbox, .oft) veya taranmış delil görsellerini (TIFF, JPEG, PNG, WEBP) seçin. Dosyaları buraya sürükleyip bırakabilir veya tıklayabilirsiniz.
               </p>
 
-              <button className="brutal-btn py-3.5 px-8 bg-[#121316] text-white font-bold text-sm inline-flex items-center gap-2 hover:bg-[#1E3A8A] transition-colors">
+              <button className="brutal-btn py-3.5 px-8 bg-[#1D2421] text-white font-bold text-sm inline-flex items-center gap-2 hover:bg-[#18312B] transition-colors">
                 <FolderOpen className="w-4 h-4" />
                 <span>Bilgisayardan Dosya Seç</span>
               </button>
@@ -560,10 +560,10 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
             {/* Top Config Card */}
             <div className="brutal-card p-5 bg-[#FFFFFF] flex flex-col md:flex-row items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-black uppercase text-[#121316] block mb-1">
+                <span className="text-xs font-black uppercase text-[#1D2421] block mb-1">
                   Dönüştürme Modu
                 </span>
-                <p className="text-xs text-[#575A65] font-medium">
+                <p className="text-xs text-[#555B56] font-medium">
                   {selectedPaths.length} adet dosya kuyrukta bekliyor.
                 </p>
               </div>
@@ -572,7 +572,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                 <button
                   onClick={() => setCombineIntoOne(true)}
                   className={`brutal-btn px-4 py-2 text-xs font-bold flex items-center gap-2 transition-all ${
-                    combineIntoOne ? 'brutal-btn-primary' : 'bg-[#F4EFEA] text-[#121316]'
+                    combineIntoOne ? 'brutal-btn-primary' : 'bg-[#F6F4EF] text-[#1D2421]'
                   }`}
                 >
                   <Layers className="w-4 h-4" />
@@ -582,7 +582,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                 <button
                   onClick={() => setCombineIntoOne(false)}
                   className={`brutal-btn px-4 py-2 text-xs font-bold flex items-center gap-2 transition-all ${
-                    !combineIntoOne ? 'brutal-btn-primary' : 'bg-[#F4EFEA] text-[#121316]'
+                    !combineIntoOne ? 'brutal-btn-primary' : 'bg-[#F6F4EF] text-[#1D2421]'
                   }`}
                 >
                   <FilePlus className="w-4 h-4" />
@@ -593,20 +593,20 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
 
             {/* Kayıt Klasörü Seçim Kartı (Yalnızca Masaüstü Sürümünde) */}
             {!isWebMode() && (
-            <div className="brutal-card p-4 bg-[#FFFFFF] border-2 border-[#121316] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="brutal-card p-4 bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-9 h-9 bg-[#F4EFEA] border-2 border-[#121316] flex items-center justify-center shrink-0">
-                  <FolderOpen className="w-4 h-4 text-[#1E3A8A]" />
+                <div className="w-9 h-9 bg-[#F6F4EF] border border-[rgba(24,49,43,0.16)] flex items-center justify-center shrink-0">
+                  <FolderOpen className="w-4 h-4 text-[#18312B]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-[11px] font-black uppercase text-[#121316] block">
+                  <span className="text-[11px] font-black uppercase text-[#1D2421] block">
                     Kayıt Edilecek Klasör / Dizin
                   </span>
-                  <p className="text-xs text-[#575A65] font-medium truncate" title={targetDirectory || 'Henüz seçilmedi'}>
+                  <p className="text-xs text-[#555B56] font-medium truncate" title={targetDirectory || 'Henüz seçilmedi'}>
                     {targetDirectory ? (
-                      <span className="font-mono text-[#121316] font-bold">{targetDirectory}</span>
+                      <span className="font-mono text-[#1D2421] font-bold">{targetDirectory}</span>
                     ) : (
-                      <span className="italic text-[#575A65]">Kayıt klasörü belirlenmedi (PDF Kaydet butonuna tıklandığında sorulacaktır)</span>
+                      <span className="italic text-[#555B56]">Kayıt klasörü belirlenmedi (PDF Kaydet butonuna tıklandığında sorulacaktır)</span>
                     )}
                   </p>
                 </div>
@@ -622,7 +622,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                       toast.error(`Klasör seçimi başarısız: ${err.message}`);
                     }
                   }}
-                  className="brutal-btn px-3 py-1.5 bg-[#F4EFEA] text-xs font-bold text-[#121316] hover:bg-[#121316] hover:text-white transition-colors flex items-center gap-1.5"
+                  className="brutal-btn px-3 py-1.5 bg-[#F6F4EF] text-xs font-bold text-[#1D2421] hover:bg-[#1D2421] hover:text-white transition-colors flex items-center gap-1.5"
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   <span>{targetDirectory ? 'Klasörü Değiştir' : 'Klasör Seç'}</span>
@@ -631,7 +631,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={() => api.openDirectory(targetDirectory)}
-                    className="brutal-btn px-2.5 py-1.5 bg-[#F4EFEA] text-xs font-bold text-[#575A65] hover:text-[#121316] hover:bg-[#121316]/10 transition-colors"
+                    className="brutal-btn px-2.5 py-1.5 bg-[#F6F4EF] text-xs font-bold text-[#555B56] hover:text-[#1D2421] hover:bg-[#1D2421]/10 transition-colors"
                     title="Klasörü Windows Gezgini'nde Aç"
                   >
                     Klasörü Aç
@@ -643,15 +643,15 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
 
             {/* Excel Configuration Panel (Visible when Excel files exist in queue) */}
             {hasExcelFiles && (
-              <div className="brutal-card p-5 bg-[#FFFFFF] border-2 border-[#121316]">
-                <div className="flex items-center justify-between border-b-2 border-[#121316] pb-2 mb-4">
+              <div className="brutal-card p-5 bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)]">
+                <div className="flex items-center justify-between border-b border-[rgba(24,49,43,0.12)] pb-2 mb-4">
                   <div className="flex items-center gap-2">
-                    <Table className="w-4 h-4 text-[#1E3A8A]" />
-                    <span className="text-xs font-black uppercase text-[#121316]">
+                    <Table className="w-4 h-4 text-[#18312B]" />
+                    <span className="text-xs font-black uppercase text-[#1D2421]">
                       Excel UYAP Uyum ve Sığdırma Ayarları
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-[#1E3A8A] text-white">
+                  <span className="text-[10px] font-bold px-2 py-0.5 bg-[#18312B] text-white">
                     Sütun Bölünmesini Önler
                   </span>
                 </div>
@@ -659,7 +659,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Sayfa Yönlendirmesi */}
                   <div>
-                    <label className="text-xs font-bold text-[#121316] block mb-2">
+                    <label className="text-xs font-bold text-[#1D2421] block mb-2">
                       Sayfa Yönü (Orientation)
                     </label>
                     <div className="flex flex-wrap items-center gap-2">
@@ -668,8 +668,8 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         onClick={() => setExcelOrientation('auto')}
                         className={`brutal-btn px-3 py-1.5 text-xs font-bold transition-all ${
                           excelOrientation === 'auto'
-                            ? 'bg-[#121316] text-white'
-                            : 'bg-[#F4EFEA] text-[#121316]'
+                            ? 'bg-[#1D2421] text-white'
+                            : 'bg-[#F6F4EF] text-[#1D2421]'
                         }`}
                         title="Tablonun sütun sayısına göre (≥6 sütun ise Yatay) otomatik belirler"
                       >
@@ -680,8 +680,8 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         onClick={() => setExcelOrientation('landscape')}
                         className={`brutal-btn px-3 py-1.5 text-xs font-bold transition-all ${
                           excelOrientation === 'landscape'
-                            ? 'bg-[#121316] text-white'
-                            : 'bg-[#F4EFEA] text-[#121316]'
+                            ? 'bg-[#1D2421] text-white'
+                            : 'bg-[#F6F4EF] text-[#1D2421]'
                         }`}
                         title="Tüm tabloları yatay A4 (Landscape) sayfaya basar"
                       >
@@ -692,8 +692,8 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         onClick={() => setExcelOrientation('portrait')}
                         className={`brutal-btn px-3 py-1.5 text-xs font-bold transition-all ${
                           excelOrientation === 'portrait'
-                            ? 'bg-[#121316] text-white'
-                            : 'bg-[#F4EFEA] text-[#121316]'
+                            ? 'bg-[#1D2421] text-white'
+                            : 'bg-[#F6F4EF] text-[#1D2421]'
                         }`}
                         title="Dikey A4 (Portrait) sayfaya basar"
                       >
@@ -709,9 +709,9 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         type="checkbox"
                         checked={fitAllColumns}
                         onChange={(e) => setFitAllColumns(e.target.checked)}
-                        className="w-4 h-4 accent-[#1E3A8A] rounded-none cursor-pointer"
+                        className="w-4 h-4 accent-[#18312B] rounded-none cursor-pointer"
                       />
-                      <span className="text-xs font-bold text-[#121316]">
+                      <span className="text-xs font-bold text-[#1D2421]">
                         Tüm Sütunları Tek Sayfa Genişliğine Sığdır (Fit to Width)
                       </span>
                     </label>
@@ -721,9 +721,9 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         type="checkbox"
                         checked={repeatHeaderRow}
                         onChange={(e) => setRepeatHeaderRow(e.target.checked)}
-                        className="w-4 h-4 accent-[#1E3A8A] rounded-none cursor-pointer"
+                        className="w-4 h-4 accent-[#18312B] rounded-none cursor-pointer"
                       />
-                      <span className="text-xs font-bold text-[#121316]">
+                      <span className="text-xs font-bold text-[#1D2421]">
                         Tablo Başlık Satırını Her Sayfada Yinele (Repeat Headers)
                       </span>
                     </label>
@@ -738,14 +738,14 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
               onDragLeave={handleDragLeave}
               onDrop={handleDropFiles}
               className={`brutal-card bg-[#FFFFFF] p-4 transition-all ${
-                isDragging ? 'border-[#1E3A8A] ring-2 ring-[#1E3A8A]' : ''
+                isDragging ? 'border-[#18312B] ring-2 ring-[#18312B]' : ''
               }`}
             >
-              <div className="flex items-center justify-between border-b-2 border-[#121316] pb-2 mb-3">
-                <span className="text-xs font-black uppercase text-[#121316]">
+              <div className="flex items-center justify-between border-b border-[rgba(24,49,43,0.12)] pb-2 mb-3">
+                <span className="text-xs font-black uppercase text-[#1D2421]">
                   Dönüştürülecek Belgeler ({selectedPaths.length})
                 </span>
-                <span className="text-[11px] text-[#575A65] font-semibold">
+                <span className="text-[11px] text-[#555B56] font-semibold">
                   Sıralamayı tutamaktan sürükleyerek veya oklarla düzenleyebilirsiniz
                 </span>
               </div>
@@ -809,35 +809,35 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                       }}
                       className={`p-3 border-2 flex items-center justify-between brutal-shadow-sm transition-all select-none ${
                         isItemDragged
-                          ? 'opacity-40 border-dashed border-[#1E3A8A] bg-[#1E3A8A]/5 scale-[0.99]'
+                          ? 'opacity-40 border-dashed border-[#18312B] bg-[#18312B]/5 scale-[0.99]'
                           : isItemOver
-                          ? 'border-[#1E3A8A] bg-[#1E3A8A]/10 ring-2 ring-[#1E3A8A]'
-                          : 'border-[#121316] bg-[#FFFFFF] hover:border-[#1E3A8A]'
+                          ? 'border-[#18312B] bg-[#18312B]/10 ring-2 ring-[#18312B]'
+                          : 'border-[#1D2421] bg-[#FFFFFF] hover:border-[#18312B]'
                       }`}
                     >
                       {/* Left: Grip Handle + Index badge + Thumbnail + Name & Badges */}
                       <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-3">
                         {/* Sürükleme Tutamağı (Grip) */}
                         <div
-                          className="cursor-grab active:cursor-grabbing text-[#575A65] hover:text-[#121316] p-1 -ml-1 transition-colors shrink-0"
+                          className="cursor-grab active:cursor-grabbing text-[#555B56] hover:text-[#1D2421] p-1 -ml-1 transition-colors shrink-0"
                           title="Sıralamayı değiştirmek için sürükleyip bırakın"
                         >
                           <GripVertical className="w-4 h-4" />
                         </div>
 
                         {/* Sıra Numarası Rozeti */}
-                        <div className="w-7 h-7 bg-[#121316] text-white flex items-center justify-center text-xs font-black shrink-0">
+                        <div className="w-7 h-7 bg-[#1D2421] text-white flex items-center justify-center text-xs font-black shrink-0">
                           {index + 1}
                         </div>
 
                         {/* Canlı Küçük Resim Önizlemesi (Thumbnail / Excel İkonu) */}
-                        <div className="w-12 h-12 bg-[#F4EFEA] border border-[#121316] shrink-0 overflow-hidden flex items-center justify-center relative select-none">
+                        <div className="w-12 h-12 bg-[#F6F4EF] border border-[#1D2421] shrink-0 overflow-hidden flex items-center justify-center relative select-none">
                           {isWord ? (
-                            <FileText className="w-6 h-6 text-[#1E3A8A]" />
+                            <FileText className="w-6 h-6 text-[#18312B]" />
                           ) : isExcel ? (
-                            <FileSpreadsheet className="w-6 h-6 text-[#1E3A8A]" />
+                            <FileSpreadsheet className="w-6 h-6 text-[#18312B]" />
                           ) : isEmail ? (
-                            <Mail className="w-6 h-6 text-[#1E3A8A]" />
+                            <Mail className="w-6 h-6 text-[#18312B]" />
                           ) : isWebMode() ? (
                             clientThumbnails[filePath] ? (
                               <img
@@ -848,7 +848,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                                 draggable={false}
                               />
                             ) : (
-                              <FileImage className="w-6 h-6 text-[#1E3A8A]" />
+                              <FileImage className="w-6 h-6 text-[#18312B]" />
                             )
                           ) : (
                             <img
@@ -865,8 +865,8 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                             <span className={`px-1.5 py-0.2 border text-[10px] font-black ${
                               isWord || isExcel || isEmail
-                                ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
-                                : 'bg-[#F4EFEA] border-[#121316] text-[#121316]'
+                                ? 'bg-[#18312B] text-white border-[#18312B]'
+                                : 'bg-[#F6F4EF] border-[#1D2421] text-[#1D2421]'
                             }`}>
                               {ext}
                             </span>
@@ -874,30 +874,30 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                             {/* Dosya Boyutu Rozeti */}
                             {sizeInfo ? (
                               <span
-                                className="text-[10px] font-mono font-bold px-1.5 py-0.2 bg-[#F4EFEA] border border-[#121316] text-[#121316]"
+                                className="text-[10px] font-mono font-bold px-1.5 py-0.2 bg-[#F6F4EF] border border-[#1D2421] text-[#1D2421]"
                                 title={`${sizeInfo.size_bytes.toLocaleString('tr-TR')} bayt`}
                               >
                                 {sizeInfo.size_formatted}
                               </span>
                             ) : isLoadingSizes ? (
-                              <span className="text-[10px] text-[#575A65] font-mono animate-pulse">
+                              <span className="text-[10px] text-[#555B56] font-mono animate-pulse">
                                 ...
                               </span>
                             ) : null}
 
                             {isExcel ? (
-                              <span className="text-[10px] text-[#575A65] font-semibold">
+                              <span className="text-[10px] text-[#555B56] font-semibold">
                                 {excelOrientation === 'auto' ? 'Otomatik' : excelOrientation === 'landscape' ? 'Yatay' : 'Dikey'}
                               </span>
                             ) : (
                               rot > 0 && (
-                                <span className="px-1.5 py-0.2 bg-[#1E3A8A] text-white text-[10px] font-black">
+                                <span className="px-1.5 py-0.2 bg-[#18312B] text-white text-[10px] font-black">
                                   {rot}°
                                 </span>
                               )
                             )}
                           </div>
-                          <p className="text-xs font-bold text-[#121316] truncate" title={filePath}>
+                          <p className="text-xs font-bold text-[#1D2421] truncate" title={filePath}>
                             {fileName}
                           </p>
                         </div>
@@ -913,7 +913,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                           <button
                             type="button"
                             onClick={() => rotateFile(filePath)}
-                            className="brutal-btn p-1.5 bg-[#F4EFEA] text-[#121316] hover:bg-[#121316] hover:text-white text-xs font-bold"
+                            className="brutal-btn p-1.5 bg-[#F6F4EF] text-[#1D2421] hover:bg-[#1D2421] hover:text-white text-xs font-bold"
                             title="90° Sağa Döndür"
                           >
                             <RotateCw className="w-3.5 h-3.5" />
@@ -925,7 +925,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                           type="button"
                           disabled={index === 0}
                           onClick={() => moveUp(index)}
-                          className="brutal-btn p-1.5 bg-[#F4EFEA] text-[#121316] hover:bg-[#121316] hover:text-white disabled:opacity-30 disabled:hover:bg-[#F4EFEA] disabled:hover:text-[#121316]"
+                          className="brutal-btn p-1.5 bg-[#F6F4EF] text-[#1D2421] hover:bg-[#1D2421] hover:text-white disabled:opacity-30 disabled:hover:bg-[#F6F4EF] disabled:hover:text-[#1D2421]"
                           title="Yukarı Taşı"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
@@ -936,7 +936,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                           type="button"
                           disabled={index === selectedPaths.length - 1}
                           onClick={() => moveDown(index)}
-                          className="brutal-btn p-1.5 bg-[#F4EFEA] text-[#121316] hover:bg-[#121316] hover:text-white disabled:opacity-30 disabled:hover:bg-[#F4EFEA] disabled:hover:text-[#121316]"
+                          className="brutal-btn p-1.5 bg-[#F6F4EF] text-[#1D2421] hover:bg-[#1D2421] hover:text-white disabled:opacity-30 disabled:hover:bg-[#F6F4EF] disabled:hover:text-[#1D2421]"
                           title="Aşağı Taşı"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
@@ -946,7 +946,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         <button
                           type="button"
                           onClick={() => removeFile(index)}
-                          className="brutal-btn p-1.5 bg-[#F4EFEA] text-[#575A65] hover:bg-[#121316] hover:text-white transition-colors ml-1"
+                          className="brutal-btn p-1.5 bg-[#F6F4EF] text-[#555B56] hover:bg-[#1D2421] hover:text-white transition-colors ml-1"
                           title="Listeden Çıkar"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -958,20 +958,20 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
               </div>
 
               {/* Alt Çubuk: Özet, Toplam Boyut ve + Daha Fazla Ekle Butonu */}
-              <div className="flex items-center justify-between pt-3 mt-3 border-t-2 border-[#121316]/10 flex-wrap gap-2">
+              <div className="flex items-center justify-between pt-3 mt-3 border-t border-[rgba(24,49,43,0.12)]/10 flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#575A65] font-medium">
+                  <span className="text-xs text-[#555B56] font-medium">
                     Toplam {selectedPaths.length} belge kuyrukta
                   </span>
-                  <span className="text-xs text-[#121316]/30">•</span>
-                  <span className="text-xs font-bold text-[#121316]">
+                  <span className="text-xs text-[#1D2421]/30">•</span>
+                  <span className="text-xs font-bold text-[#1D2421]">
                     Tahmini Toplam Boyut: <span className="font-mono">{formattedTotalMB}</span>
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleSelectFiles}
-                  className="brutal-btn px-4 py-2 bg-[#F4EFEA] text-xs font-bold text-[#121316] hover:bg-[#121316] hover:text-white flex items-center gap-1.5 transition-colors"
+                  className="brutal-btn px-4 py-2 bg-[#F6F4EF] text-xs font-bold text-[#1D2421] hover:bg-[#1D2421] hover:text-white flex items-center gap-1.5 transition-colors"
                 >
                   <FolderOpen className="w-4 h-4" />
                   <span>+ Daha Fazla Ekle</span>
@@ -983,13 +983,13 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
             <div className="brutal-card p-4 bg-[#FFFFFF] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
                 <div>
-                  <div className="text-xs font-black text-[#121316] flex items-center gap-1.5">
+                  <div className="text-xs font-black text-[#1D2421] flex items-center gap-1.5">
                     <span>Tahmini Toplam Boyut:</span>
-                    <span className="font-mono text-xs font-black bg-[#F4EFEA] px-2 py-0.5 border border-[#121316]">
+                    <span className="font-mono text-xs font-black bg-[#F6F4EF] px-2 py-0.5 border border-[#1D2421]">
                       {formattedTotalMB}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#575A65] font-medium mt-0.5">
+                  <p className="text-[11px] text-[#555B56] font-medium mt-0.5">
                     Toplam {selectedPaths.length} belge dönüştürülmeye hazır.
                   </p>
                 </div>
@@ -1027,50 +1027,50 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="brutal-card p-5 bg-[#FFFFFF] border-2 border-[#121316]"
+                  className="brutal-card p-5 bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)]"
                 >
                   <div className="flex items-start gap-3">
                     {resultMessage.success ? (
-                      <Check className="w-5 h-5 text-[#1E3A8A] shrink-0 mt-0.5" />
+                      <Check className="w-5 h-5 text-[#18312B] shrink-0 mt-0.5" />
                     ) : (
-                      <AlertCircle className="w-5 h-5 text-[#121316] shrink-0 mt-0.5" />
+                      <AlertCircle className="w-5 h-5 text-[#1D2421] shrink-0 mt-0.5" />
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <h4 className="text-sm font-black text-[#121316]">
+                        <h4 className="text-sm font-black text-[#1D2421]">
                           {resultMessage.success ? 'Dönüştürme Tamamlandı!' : 'Hata Oluştu'}
                         </h4>
                         {resultMessage.success && targetDirectory && (
                           <button
                             type="button"
                             onClick={() => api.openDirectory(targetDirectory)}
-                            className="brutal-btn px-2.5 py-1 bg-[#F4EFEA] text-xs font-bold text-[#1E3A8A] hover:bg-[#1E3A8A] hover:text-white flex items-center gap-1.5 transition-colors"
+                            className="brutal-btn px-2.5 py-1 bg-[#F6F4EF] text-xs font-bold text-[#18312B] hover:bg-[#18312B] hover:text-white flex items-center gap-1.5 transition-colors"
                           >
                             <FolderOpen className="w-3.5 h-3.5" />
                             <span>Klasörü Aç</span>
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-[#575A65] font-medium mb-3">
+                      <p className="text-xs text-[#555B56] font-medium mb-3">
                         {resultMessage.text}
                       </p>
 
                       {resultMessage.files.length > 0 && (
                         <div className="space-y-1.5">
-                          <span className="text-[11px] font-bold text-[#121316] block">
+                          <span className="text-[11px] font-bold text-[#1D2421] block">
                             Oluşturulan Dosyalar:
                           </span>
                           {resultMessage.files.map((f) => (
                             <div
                               key={f}
-                              className="text-xs font-mono bg-[#F4EFEA] border border-[#121316] px-2.5 py-1.5 select-all flex items-center justify-between gap-2"
+                              className="text-xs font-mono bg-[#F6F4EF] border border-[#1D2421] px-2.5 py-1.5 select-all flex items-center justify-between gap-2"
                             >
                               <span className="truncate">{f}</span>
                               {!isWebMode() && (
                                 <button
                                   type="button"
                                   onClick={() => api.openDirectory(f)}
-                                  className="text-[11px] text-[#1E3A8A] hover:underline font-sans font-bold shrink-0"
+                                  className="text-[11px] text-[#18312B] hover:underline font-sans font-bold shrink-0"
                                 >
                                   Konumu Aç
                                 </button>

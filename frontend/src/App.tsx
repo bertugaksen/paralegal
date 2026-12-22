@@ -39,7 +39,7 @@ export const App: React.FC = () => {
   return (
     <ToastProvider>
       <div
-        className={`w-full h-screen bg-[#FBFBFA] text-[#16171A] select-none ${
+        className={`w-full h-screen bg-[#F6F4EF] text-[#1D2421] select-none ${
           mode === 'merger'
             ? 'overflow-hidden flex flex-col'
             : 'overflow-x-hidden overflow-y-auto'

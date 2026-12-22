@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { FileCheck2, ExternalLink, Check, Shield, AlertTriangle, Scissors } from 'lucide-react';
 import { api } from '../../../api';
@@ -38,12 +38,12 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
   return (
     <AnimatePresence>
       {mergedResult && (
-        <div className="fixed inset-0 z-50 bg-[#121316]/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#1D2421]/60 backdrop-blur-xs flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            className="w-full max-w-lg bg-[#FFFFFF] border-2 border-[#121316] brutal-shadow p-6 sm:p-8"
+            className="w-full max-w-lg bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] brutal-shadow p-6 sm:p-8"
           >
             <div
               className={`w-12 h-12 border-2 flex items-center justify-center mb-4 ${
@@ -55,13 +55,13 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
               {exceedsUyap ? <AlertTriangle className="w-6 h-6" /> : <FileCheck2 className="w-6 h-6" />}
             </div>
 
-            <h3 className="text-xl font-black text-[#121316] mb-2 tracking-tight">
+            <h3 className="text-xl font-black text-[#1D2421] mb-2 tracking-tight">
               {exceedsUyap
                 ? 'Birleştirildi — UYAP Sınırı Aşıldı!'
                 : 'Dava Dosyası Başarıyla Birleştirildi!'}
             </h3>
 
-            <p className="text-xs text-[#575A65] mb-4 font-medium">
+            <p className="text-xs text-[#555B56] mb-4 font-medium">
               {exceedsUyap
                 ? `Dosya okunabilirlik alt sınırına kadar sıkıştırıldı ancak ${mergedResult.size_formatted} boyutunda kaldı (güvenli UYAP tavanı: ${mergedResult.uyap_limit_formatted || '9.8 MB'}). Belge bütünlüğünü koruyarak parçalara bölebilirsiniz.`
                 : isWebMode()
@@ -78,24 +78,24 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
               </div>
             )}
 
-            <div className="p-3 bg-[#F4EFEA] border border-[#121316] mb-6 space-y-1.5 text-xs font-mono">
+            <div className="p-3 bg-[#F6F4EF] border border-[#1D2421] mb-6 space-y-1.5 text-xs font-mono">
               <div className="flex justify-between">
-                <span className="text-[#575A65]">Dosya Sayısı:</span>
-                <span className="font-bold text-[#121316]">{mergedResult.file_count} adet PDF</span>
+                <span className="text-[#555B56]">Dosya Sayısı:</span>
+                <span className="font-bold text-[#1D2421]">{mergedResult.file_count} adet PDF</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#575A65]">Toplam Sayfa:</span>
-                <span className="font-bold text-[#121316]">{mergedResult.total_pages} sayfa</span>
+                <span className="text-[#555B56]">Toplam Sayfa:</span>
+                <span className="font-bold text-[#1D2421]">{mergedResult.total_pages} sayfa</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#575A65]">Dosya Boyutu:</span>
+                <span className="text-[#555B56]">Dosya Boyutu:</span>
                 <span className={`font-bold ${exceedsUyap ? 'text-red-700' : 'text-emerald-800'}`}>
                   {mergedResult.size_formatted}
                   {exceedsUyap ? ` (> ${mergedResult.uyap_limit_formatted || '9.8 MB'})` : ''}
                 </span>
               </div>
               <div
-                className="pt-1.5 border-t border-[#121316]/10 text-[11px] truncate text-[#121316]"
+                className="pt-1.5 border-t border-[#1D2421]/10 text-[11px] truncate text-[#1D2421]"
                 title={mergedResult.output_path}
               >
                 {mergedResult.output_path}
@@ -107,7 +107,7 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
                 <button
                   type="button"
                   onClick={onOpenSplitModal}
-                  className="brutal-btn flex-1 py-2.5 px-3 bg-[#0E254A] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#121316]"
+                  className="brutal-btn flex-1 py-2.5 px-3 bg-[#18312B] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#1D2421]"
                 >
                   <Scissors className="w-3.5 h-3.5" />
                   <span>Belge Sınırlarından Böl</span>
@@ -124,7 +124,7 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
                       onErrorToast('Klasör Açılamadı', 'Dosya konumu açılamadı.');
                     }
                   }}
-                  className="brutal-btn flex-1 py-2.5 px-3 bg-[#121316] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#1E3A8A]"
+                  className="brutal-btn flex-1 py-2.5 px-3 bg-[#1D2421] text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#18312B]"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Klasörde Göster</span>
@@ -148,9 +148,9 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
                     onClose();
                     onOpenInRedactor(target);
                   }}
-                  className="brutal-btn flex-1 py-2.5 px-3 bg-[#F4EFEA] text-[#121316] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#121316] hover:text-white"
+                  className="brutal-btn flex-1 py-2.5 px-3 bg-[#F6F4EF] text-[#1D2421] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#1D2421] hover:text-white"
                 >
-                  <Shield className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                  <Shield className="w-3.5 h-3.5 text-[#18312B]" />
                   <span>Bu Dosyayı Sansürle</span>
                 </button>
               )}
@@ -158,7 +158,7 @@ export const MergerSuccessModal: React.FC<MergerSuccessModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="brutal-btn py-2.5 px-4 bg-[#F4EFEA] text-[#575A65] text-xs font-bold hover:bg-[#121316] hover:text-white"
+                className="brutal-btn py-2.5 px-4 bg-[#F6F4EF] text-[#555B56] text-xs font-bold hover:bg-[#1D2421] hover:text-white"
               >
                 Kapat
               </button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import {
   Upload,
   FolderOpen,
@@ -1120,7 +1120,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
   const totalApproved = redactions.filter((r) => r.approved).length;
 
   return (
-    <div className="h-screen flex flex-col bg-[#F4EFEA] text-[#121316] overflow-hidden">
+    <div className="h-screen flex flex-col bg-[#F6F4EF] text-[#1D2421] overflow-hidden">
       {/* Top Navigation Bar */}
       <Toolbar
         onBackToHub={onBackToHub}
@@ -1167,10 +1167,10 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="bg-[#FEF08A] border-b-2 border-[#121316] px-4 py-2.5 z-20 shrink-0 brutal-shadow-sm select-none"
+            className="bg-[#FEF08A] border-b border-[rgba(24,49,43,0.12)] px-4 py-2.5 z-20 shrink-0 brutal-shadow-sm select-none"
           >
             <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#121316] font-bold leading-snug">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#1D2421] font-bold leading-snug">
                 <span>Adli Güvenlik Uyarısı: Bu belgede dijital metin katmanı tespit edilemedi (Taranmış / Görsel Evrak). Otomatik KVKK taraması yapılamamıştır. Hassas verileri kapatmak için lütfen araç çubuğundaki 'Bant Çekme Modu'nu kullanın.</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -1191,7 +1191,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                       setIsRunningOcr(false);
                     }
                   }}
-                  className="brutal-btn px-2.5 py-1 bg-[#0E254A] text-white hover:bg-[#1E3A8A] text-xs font-bold shrink-0 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                  className="brutal-btn px-2.5 py-1 bg-[#18312B] text-white hover:bg-[#18312B] text-xs font-bold shrink-0 transition-colors inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   title="Windows yerel OCR ile taranmış belgeye metin katmanı ekle"
                 >
                   {isRunningOcr ? 'OCR Çalışıyor...' : 'Yerel OCR Başlat'}
@@ -1199,7 +1199,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                 {!drawToolActive && (
                   <button
                     onClick={() => setDrawToolActive(true)}
-                    className="brutal-btn px-2.5 py-1 bg-[#121316] text-white hover:bg-[#1E3A8A] text-xs font-bold shrink-0 transition-colors hidden sm:inline-flex items-center gap-1.5"
+                    className="brutal-btn px-2.5 py-1 bg-[#1D2421] text-white hover:bg-[#18312B] text-xs font-bold shrink-0 transition-colors hidden sm:inline-flex items-center gap-1.5"
                     title="Bant Çekme Modu'nu Etkinleştir"
                   >
                     Bant Çekme Modu'nu Aç
@@ -1207,7 +1207,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                 )}
                 <button
                   onClick={() => setDismissScannedWarning(true)}
-                  className="p-1 hover:bg-[#FDE047] rounded-sm border border-[#121316] bg-white text-[#121316] brutal-shadow-sm transition-transform active:translate-x-0.5 active:translate-y-0.5 cursor-pointer flex items-center justify-center"
+                  className="p-1 hover:bg-[#FDE047] rounded-sm border border-[#1D2421] bg-white text-[#1D2421] brutal-shadow-sm transition-transform active:translate-x-0.5 active:translate-y-0.5 cursor-pointer flex items-center justify-center"
                   title="Uyarıyı Kapat"
                   aria-label="Uyarıyı Kapat"
                 >
@@ -1263,9 +1263,9 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                 setSelectedRedactionId(null);
               }
             }}
-            className={`flex-1 bg-[#EFECE6] overflow-auto p-6 relative select-none transition-all ${
+            className={`flex-1 bg-[#ECE8DF] overflow-auto p-6 relative select-none transition-all ${
               drawToolActive ? 'cursor-crosshair' : 'cursor-default'
-            } ${isDragging ? 'outline-4 outline-dashed outline-[#1E3A8A] -outline-offset-8' : ''}`}
+            } ${isDragging ? 'outline-4 outline-dashed outline-[#18312B] -outline-offset-8' : ''}`}
           >
             <div className="flex flex-col items-center w-full">
               {pdfMeta.pages.map((pageInfo, pageIdx) => {
@@ -1284,7 +1284,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                       pageRefs.current[pageIdx] = el;
                     }}
                     data-page-index={pageIdx}
-                    className="relative bg-white mx-auto shrink-0 select-none transition-all duration-75 mb-8 border border-[rgba(22,23,26,0.15)] shadow-paper-lg"
+                    className="relative bg-white mx-auto shrink-0 select-none transition-all duration-75 mb-8 border border-[rgba(24,49,43,0.15)] shadow-paper-lg"
                     style={{
                       width: `${cardWidth}px`,
                       height: `${cardHeight}px`,
@@ -1297,7 +1297,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                     }}
                   >
                     {/* Sayfa Numarası Rozeti (Sol Üst) */}
-                    <div className="absolute top-2 left-2 z-10 px-2 py-0.5 bg-[#121316] text-[#F4EFEA] border border-white/20 text-[10px] font-mono font-bold select-none pointer-events-none brutal-shadow-sm">
+                    <div className="absolute top-2 left-2 z-10 px-2 py-0.5 bg-[#1D2421] text-[#F6F4EF] border border-white/20 text-[10px] font-mono font-bold select-none pointer-events-none brutal-shadow-sm">
                       Sayfa {pageIdx + 1} / {pdfMeta.total_pages}
                     </div>
 
@@ -1305,9 +1305,9 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                       <>
                         {/* Sayfa Yükleniyor Göstergesi */}
                         {!loadedPages[pageIdx] && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-[#F4EFEA]/40 pointer-events-none z-0">
-                            <div className="flex items-center gap-2 text-xs text-[#575A65] font-mono font-bold">
-                              <span className="w-3.5 h-3.5 border-2 border-[#121316] border-t-transparent rounded-full animate-spin" />
+                          <div className="absolute inset-0 flex items-center justify-center bg-[#F6F4EF]/40 pointer-events-none z-0">
+                            <div className="flex items-center gap-2 text-xs text-[#555B56] font-mono font-bold">
+                              <span className="w-3.5 h-3.5 border border-[rgba(24,49,43,0.16)] border-t-transparent rounded-full animate-spin" />
                               <span>Sayfa {pageIdx + 1} yükleniyor...</span>
                             </div>
                           </div>
@@ -1364,16 +1364,16 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                             if (item.approved) {
                               if (redactionColor === 'black') {
                                 // Siyah Kutu (hover ile kelimeyi incelemek için hafif şeffaflaşır)
-                                boxStyle = 'bg-[#121316] border-[#121316] shadow-sm hover:bg-[#121316]/70';
+                                boxStyle = 'bg-[#1D2421] border-[#1D2421] shadow-sm hover:bg-[#1D2421]/70';
                                 textStyle = 'text-white';
                               } else {
                                 // Beyaz Kutu
-                                boxStyle = 'bg-[#FFFFFF] border-2 border-[#121316] shadow-sm hover:bg-white/70';
-                                textStyle = 'text-[#121316]';
+                                boxStyle = 'bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] shadow-sm hover:bg-white/70';
+                                textStyle = 'text-[#1D2421]';
                               }
                             } else {
-                              boxStyle = 'bg-[#1E3A8A]/10 border-2 border-dashed border-[#1E3A8A] opacity-60 hover:opacity-100 hover:bg-[#1E3A8A]/25';
-                              textStyle = 'text-[#1E3A8A]';
+                              boxStyle = 'bg-[#18312B]/10 border-2 border-dashed border-[#18312B] opacity-60 hover:opacity-100 hover:bg-[#18312B]/25';
+                              textStyle = 'text-[#18312B]';
                             }
 
                             const isHovered = hoveredRedactionId === item.id;
@@ -1404,9 +1404,9 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                     : 'cursor-pointer'
                                 } ${
                                   isSelected
-                                    ? 'ring-2 ring-[#0E254A] ring-offset-2 ring-offset-white shadow-md z-30'
+                                    ? 'ring-2 ring-[#18312B] ring-offset-2 ring-offset-white shadow-md z-30'
                                     : isHovered
-                                    ? 'ring-2 ring-[#1E3A8A] ring-offset-1 z-30'
+                                    ? 'ring-2 ring-[#18312B] ring-offset-1 z-30'
                                     : ''
                                 }`}
                                 style={{
@@ -1425,16 +1425,16 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                         : ''}
                                   </span>
                                 ) : (
-                                  <div className="w-1.5 h-1.5 bg-[#1E3A8A] rounded-full pointer-events-none" />
+                                  <div className="w-1.5 h-1.5 bg-[#18312B] rounded-full pointer-events-none" />
                                 )}
 
                                 {/* Uçan Önizleme Bilgi Kartı (Hover & Select Tooltip) */}
-                                <div className={`transition-all duration-150 pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 bg-[#121316] text-[#F4EFEA] text-[10px] font-bold px-2 py-1 rounded shadow-2xl whitespace-nowrap z-50 border border-white/20 flex items-center gap-1.5 ${
+                                <div className={`transition-all duration-150 pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 bg-[#1D2421] text-[#F6F4EF] text-[10px] font-bold px-2 py-1 rounded shadow-2xl whitespace-nowrap z-50 border border-white/20 flex items-center gap-1.5 ${
                                   isSelected || isHovered
                                     ? 'opacity-100 scale-100'
                                     : 'opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100'
                                 }`}>
-                                  <span className="text-[9px] px-1 py-0.2 bg-[#1E3A8A] text-white font-mono rounded">
+                                  <span className="text-[9px] px-1 py-0.2 bg-[#18312B] text-white font-mono rounded">
                                     {catName}
                                   </span>
                                   <span className="max-w-[200px] truncate">{item.value || '(Seçili Alan)'}</span>
@@ -1455,7 +1455,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sol-Üst"
                                       className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nwse-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#121316] shadow-[1px_1px_0px_#121316] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
                                     </div>
 
                                     {/* Sağ-Üst */}
@@ -1464,7 +1464,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sağ-Üst"
                                       className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nesw-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#121316] shadow-[1px_1px_0px_#121316] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
                                     </div>
 
                                     {/* Sol-Alt */}
@@ -1473,7 +1473,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sol-Alt"
                                       className="absolute bottom-0 left-0 -translate-x-1/2 translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nesw-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#121316] shadow-[1px_1px_0px_#121316] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
                                     </div>
 
                                     {/* Sağ-Alt */}
@@ -1482,7 +1482,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                       title="Boyutlandır: Sağ-Alt"
                                       className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-nwse-resize z-40 select-none group/handle touch-none"
                                     >
-                                      <div className="w-[6px] h-[6px] bg-white border border-[#121316] shadow-[1px_1px_0px_#121316] group-hover/handle:scale-125 transition-transform" />
+                                      <div className="w-[6px] h-[6px] bg-white border border-[#1D2421] shadow-[1px_1px_0px_#1D2421] group-hover/handle:scale-125 transition-transform" />
                                     </div>
                                   </>
                                 )}
@@ -1493,7 +1493,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                           {/* Manuel Çizim Sırasındaki Canlı Önizleme Kutusu (Bu Sayfada) */}
                           {isDrawing && drawingPage === pageIdx && normStart && normCurrent && (
                             <div
-                              className="absolute border-2 border-[#1E3A8A] bg-[#1E3A8A]/30 pointer-events-none z-20 shadow-sm"
+                              className="absolute border-2 border-[#18312B] bg-[#18312B]/30 pointer-events-none z-20 shadow-sm"
                               style={{
                                 left: `${Math.min(normStart.x, normCurrent.x) * (imageRefs.current[pageIdx]?.clientWidth || cardWidth)}px`,
                                 top: `${Math.min(normStart.y, normCurrent.y) * (imageRefs.current[pageIdx]?.clientHeight || cardHeight)}px`,
@@ -1501,7 +1501,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                                 height: `${Math.abs(normCurrent.y - normStart.y) * (imageRefs.current[pageIdx]?.clientHeight || cardHeight)}px`,
                               }}
                             >
-                              <div className="absolute -top-5 left-0 bg-[#1E3A8A] text-white text-[9px] font-black px-1.5 py-0.5 whitespace-nowrap shadow-sm flex items-center gap-1">
+                              <div className="absolute -top-5 left-0 bg-[#18312B] text-white text-[9px] font-black px-1.5 py-0.5 whitespace-nowrap shadow-sm flex items-center gap-1">
                                 <span>BANT</span>
                                 <span className="opacity-75 font-mono">
                                   {Math.round(Math.abs(normCurrent.x - normStart.x) * pageInfo.width)}×{Math.round(Math.abs(normCurrent.y - normStart.y) * pageInfo.height)} pt
@@ -1524,18 +1524,18 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                       </>
                     ) : (
                       /* Uzak Sayfa Hafif Placeholder (Lazy Load / Viewport Virtualization) */
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#FAFAF9] text-[#71717A] select-none p-6 border border-dashed border-[#D4D4D8]/60">
-                        <div className="w-12 h-12 rounded border border-[#121316]/20 bg-[#F4EFEA] flex items-center justify-center mb-3 brutal-shadow-sm text-[#121316]">
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#F6F4EF] text-[#71717A] select-none p-6 border border-dashed border-[#D4D4D8]/60">
+                        <div className="w-12 h-12 rounded border border-[#1D2421]/20 bg-[#F6F4EF] flex items-center justify-center mb-3 brutal-shadow-sm text-[#1D2421]">
                           <FileText className="w-6 h-6 stroke-[1.8]" />
                         </div>
-                        <div className="text-sm font-black text-[#121316] mb-0.5">
+                        <div className="text-sm font-black text-[#1D2421] mb-0.5">
                           Sayfa {pageIdx + 1}
                         </div>
                         <div className="text-[11px] font-mono text-[#71717A] mb-2">
                           {Math.round(pageInfo.width)} × {Math.round(pageInfo.height)} pt
                         </div>
                         {pageRedactions.length > 0 && (
-                          <div className="mb-2 px-2 py-0.5 bg-[#FEF08A] text-[#121316] border border-[#121316] text-[10px] font-mono font-bold brutal-shadow-sm">
+                          <div className="mb-2 px-2 py-0.5 bg-[#FEF08A] text-[#1D2421] border border-[#1D2421] text-[10px] font-mono font-bold brutal-shadow-sm">
                             {pageRedactions.length} tespit edilen veri
                           </div>
                         )}
@@ -1558,16 +1558,16 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                   animate={{ opacity: 1, y: 0, x: '-50%' }}
                   exit={{ opacity: 0, y: -20, x: '-50%' }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-4 left-1/2 z-40 bg-[#121316] text-[#F4EFEA] px-4 py-2 border-2 border-[#1E3A8A] shadow-2xl text-xs font-bold flex items-center gap-3 select-none"
+                  className="absolute top-4 left-1/2 z-40 bg-[#1D2421] text-[#F6F4EF] px-4 py-2 border-2 border-[#18312B] shadow-2xl text-xs font-bold flex items-center gap-3 select-none"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#1E3A8A] animate-pulse" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#18312B] animate-pulse" />
                     <span className="font-black text-white">Bant Çekme Modu Aktif</span>
                   </div>
-                  <span className="text-[#A0A2AA] text-[11px] hidden sm:inline">
+                  <span className="text-[#7A807B] text-[11px] hidden sm:inline">
                     Kapatmak istediğiniz alanı fareyle sürükleyerek çizin
                   </span>
-                  <span className="text-[10px] bg-white/10 px-1.5 py-0.5 font-mono text-[#F4EFEA]">
+                  <span className="text-[10px] bg-white/10 px-1.5 py-0.5 font-mono text-[#F6F4EF]">
                     ESC: İptal
                   </span>
                   <button
@@ -1590,12 +1590,12 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                   exit={{ opacity: 0, scale: 0.85, y: 10 }}
                   transition={{ duration: 0.15 }}
                   onClick={handleToggleFitOrFull}
-                  className="absolute bottom-6 right-8 z-40 bg-[#121316] text-[#F4EFEA] px-3.5 py-1.5 rounded-full border border-white/20 shadow-xl text-xs font-black tracking-wider flex items-center gap-2 cursor-pointer hover:bg-[#1E3A8A] transition-colors select-none"
+                  className="absolute bottom-6 right-8 z-40 bg-[#1D2421] text-[#F6F4EF] px-3.5 py-1.5 rounded-full border border-white/20 shadow-xl text-xs font-black tracking-wider flex items-center gap-2 cursor-pointer hover:bg-[#18312B] transition-colors select-none"
                   title="Genişliğe Sığdır / %100 arasında geçiş için tıklayın"
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#1E3A8A]" />
+                  <span className="w-2 h-2 rounded-full bg-[#18312B]" />
                   <span>%{Math.round(zoom)}</span>
-                  <span className="text-[10px] text-[#A0A2AA] font-normal pl-1 border-l border-white/20">
+                  <span className="text-[10px] text-[#7A807B] font-normal pl-1 border-l border-white/20">
                     {Math.abs(zoom - getFitWidthZoom()) <= 3 ? 'Genişliğe Sığdırıldı' : 'Sığdırmak için tıkla'}
                   </span>
                 </motion.div>
@@ -1611,7 +1611,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                   whileHover={{ opacity: 1 }}
                   exit={{ opacity: 0, y: 15 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute bottom-6 left-8 z-40 bg-[#121316]/90 backdrop-blur-md text-[#F4EFEA] px-4 py-2 rounded-xl border border-white/20 shadow-2xl flex items-center gap-3 select-none text-xs transition-opacity"
+                  className="absolute bottom-6 left-8 z-40 bg-[#1D2421]/90 backdrop-blur-md text-[#F6F4EF] px-4 py-2 rounded-xl border border-white/20 shadow-2xl flex items-center gap-3 select-none text-xs transition-opacity"
                 >
                   <div className="flex items-center gap-1.5 font-black text-amber-400 tracking-wide shrink-0">
                     <Zap className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
@@ -1654,7 +1654,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                   animate={{ opacity: 0.6 }}
                   whileHover={{ opacity: 1 }}
                   onClick={() => setShowSpeedRunBadge(true)}
-                  className="absolute bottom-6 left-8 z-40 bg-[#121316]/80 backdrop-blur-sm text-[#A0A2AA] hover:text-white px-2.5 py-1.5 rounded-lg border border-white/15 shadow-lg text-[11px] font-mono flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="absolute bottom-6 left-8 z-40 bg-[#1D2421]/80 backdrop-blur-sm text-[#7A807B] hover:text-white px-2.5 py-1.5 rounded-lg border border-white/15 shadow-lg text-[11px] font-mono flex items-center gap-1.5 cursor-pointer transition-all"
                   title="Hızlı İnceleme Kısayollarını Göster"
                 >
                   <Zap className="w-3.5 h-3.5 text-amber-400" />

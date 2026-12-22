@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Shield, Check, X, FileText, AlertTriangle, Stamp, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PDFMeta, RedactionItem } from '../../../types';
@@ -38,7 +38,7 @@ export const SealingModal: React.FC<SealingModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#16171A]/50 backdrop-blur-xs flex items-center justify-center p-4 select-none"
+      className="fixed inset-0 z-50 bg-[#1D2421]/50 backdrop-blur-xs flex items-center justify-center p-4 select-none"
       onClick={onClose}
     >
       <motion.div
@@ -47,12 +47,12 @@ export const SealingModal: React.FC<SealingModalProps> = ({
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         transition={{ duration: 0.2 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl bg-[#FFFFFF] border-2 border-[#16171A] brutal-shadow flex flex-col overflow-hidden"
+        className="w-full max-w-xl bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] brutal-shadow flex flex-col overflow-hidden"
       >
         {/* Protokol Başlığı */}
-        <div className="bg-[#0E254A] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#16171A]">
+        <div className="bg-[#18312B] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#1D2421]">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-[#8B1E1E] text-white flex items-center justify-center font-bold text-xs rounded-none border border-white/30">
+            <div className="w-7 h-7 bg-[#C4623D] text-white flex items-center justify-center font-bold text-xs rounded-none border border-white/30">
               <Stamp className="w-4 h-4" />
             </div>
             <div>
@@ -74,67 +74,67 @@ export const SealingModal: React.FC<SealingModalProps> = ({
         </div>
 
         {/* Tutanak Detay Gövdesi */}
-        <div className="p-5 space-y-4 bg-[#FBFBFA]">
+        <div className="p-5 space-y-4 bg-[#F6F4EF]">
           {/* Belge Özeti */}
-          <div className="p-3 bg-white border border-[rgba(22,23,26,0.12)] space-y-1.5 text-xs font-mono">
+          <div className="p-3 bg-white border border-[rgba(24,49,43,0.12)] space-y-1.5 text-xs font-mono">
             <div className="flex justify-between">
-              <span className="text-[#5A5D66]">Belge Adı:</span>
-              <span className="font-bold text-[#16171A] max-w-[280px] truncate" title={pdfMeta.filename}>
+              <span className="text-[#555B56]">Belge Adı:</span>
+              <span className="font-bold text-[#1D2421] max-w-[280px] truncate" title={pdfMeta.filename}>
                 {pdfMeta.filename}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#5A5D66]">Toplam Sayfa:</span>
-              <span className="font-bold text-[#16171A]">{pdfMeta.total_pages} Sayfa</span>
+              <span className="text-[#555B56]">Toplam Sayfa:</span>
+              <span className="font-bold text-[#1D2421]">{pdfMeta.total_pages} Sayfa</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#5A5D66]">Kalıcı İmha Kalemi:</span>
-              <span className="font-bold text-[#8B1E1E]">{approvedItems.length} Varlık</span>
+              <span className="text-[#555B56]">Kalıcı İmha Kalemi:</span>
+              <span className="font-bold text-[#C4623D]">{approvedItems.length} Varlık</span>
             </div>
           </div>
 
           {/* İmha Edilecek Kategori Dökümü */}
           <div>
-            <span className="text-[11px] font-bold text-[#5A5D66] uppercase block mb-1.5">
+            <span className="text-[11px] font-bold text-[#555B56] uppercase block mb-1.5">
               İmha Edilecek Veri Dökümü:
             </span>
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(categoryCounts).map(([cat, count]) => (
                 <span
                   key={cat}
-                  className="px-2 py-0.5 bg-white border border-[#16171A] text-[11px] font-mono font-bold text-[#16171A] flex items-center gap-1"
+                  className="px-2 py-0.5 bg-white border border-[#1D2421] text-[11px] font-mono font-bold text-[#1D2421] flex items-center gap-1"
                 >
                   <span>{cat}:</span>
-                  <span className="text-[#0E254A] font-black">{count}</span>
+                  <span className="text-[#18312B] font-black">{count}</span>
                 </span>
               ))}
             </div>
           </div>
 
           {/* Adli Güvenlik Taahhüdü */}
-          <div className="p-3 bg-[#F3EFEA] border-l-3 border-[#0E254A] text-[11px] text-[#16171A] space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-[#0E254A]">
+          <div className="p-3 bg-[#EEEBE3] border-l-3 border-[#18312B] text-[11px] text-[#1D2421] space-y-1">
+            <div className="flex items-center gap-1.5 font-bold text-[#18312B]">
               <Lock className="w-3.5 h-3.5" />
               <span>Geri Dönüşsüz Adli Kazıma Standardı</span>
             </div>
-            <p className="text-[10px] text-[#5A5D66] leading-relaxed">
+            <p className="text-[10px] text-[#555B56] leading-relaxed">
               Bu işlem, PDF içerisindeki seçili glif, yazı tipi ve pikselleri fiziksel olarak dosya kodundan siler (True Redaction). Hiçbir üçüncü parti yazılımla geri getirilemez.
             </p>
           </div>
 
           {/* Resmi KVKK İmha Beratı Seçeneği */}
-          <label className="flex items-start gap-2.5 p-3 bg-white border border-[rgba(22,23,26,0.15)] cursor-pointer hover:border-[#0E254A] transition-colors">
+          <label className="flex items-start gap-2.5 p-3 bg-white border border-[rgba(24,49,43,0.15)] cursor-pointer hover:border-[#18312B] transition-colors">
             <input
               type="checkbox"
               checked={attachCertificate}
               onChange={(e) => setAttachCertificate(e.target.checked)}
-              className="mt-0.5 w-4 h-4 accent-[#0E254A] cursor-pointer"
+              className="mt-0.5 w-4 h-4 accent-[#18312B] cursor-pointer"
             />
             <div className="text-xs">
-              <span className="font-bold text-[#16171A] block">
+              <span className="font-bold text-[#1D2421] block">
                 Belgenin Sonuna Resmi "Adli KVKK İmha Beratı" Sayfası Ekle
               </span>
-              <span className="text-[10px] text-[#5A5D66] block mt-0.5">
+              <span className="text-[10px] text-[#555B56] block mt-0.5">
                 Mahkemeye ve karşı tarafa delil olarak sunulabilir; SHA-256 parmak izi, imha tarihi ve yasal uyumluluk tasdiki içerir.
               </span>
             </div>
@@ -142,12 +142,12 @@ export const SealingModal: React.FC<SealingModalProps> = ({
         </div>
 
         {/* Aksiyon Barı */}
-        <div className="p-4 bg-white border-t border-[rgba(22,23,26,0.12)] flex items-center justify-end gap-2.5">
+        <div className="p-4 bg-white border-t border-[rgba(24,49,43,0.12)] flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="px-4 py-2 border border-[#16171A] bg-white text-xs font-bold text-[#16171A] hover:bg-[#F3EFEA] transition-colors cursor-pointer"
+            className="px-4 py-2 border border-[#1D2421] bg-white text-xs font-bold text-[#1D2421] hover:bg-[#EEEBE3] transition-colors cursor-pointer"
           >
             İptal
           </button>

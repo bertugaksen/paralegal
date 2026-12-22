@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Layers, PanelLeftClose, ShieldCheck } from 'lucide-react';
 import { api } from '../../../api';
 import { PDFMeta, RedactionItem } from '../../../types';
@@ -33,21 +33,21 @@ export const ThumbnailStrip: React.FC<ThumbnailStripProps> = ({
   }, [currentPage]);
 
   return (
-    <aside className="w-[130px] h-full border-r-2 border-[#121316] bg-[#FFFFFF] flex flex-col shrink-0 select-none z-10">
+    <aside className="w-[130px] h-full border-r border-[rgba(24,49,43,0.12)] bg-[#FFFFFF] flex flex-col shrink-0 select-none z-10">
       {/* Üst Başlık ve Kapat Butonu */}
-      <div className="h-12 border-b-2 border-[#121316] bg-[#F4EFEA] px-2.5 flex items-center justify-between shrink-0">
+      <div className="h-12 border-b border-[rgba(24,49,43,0.12)] bg-[#F6F4EF] px-2.5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Layers className="w-3.5 h-3.5 text-[#1E3A8A] shrink-0" />
-          <span className="text-[11px] font-black uppercase text-[#121316] tracking-wider truncate">
+          <Layers className="w-3.5 h-3.5 text-[#18312B] shrink-0" />
+          <span className="text-[11px] font-black uppercase text-[#1D2421] tracking-wider truncate">
             Sayfalar
           </span>
-          <span className="px-1 py-0.2 bg-[#FFFFFF] border border-[#121316] text-[10px] font-mono font-bold text-[#121316] shrink-0">
+          <span className="px-1 py-0.2 bg-[#FFFFFF] border border-[#1D2421] text-[10px] font-mono font-bold text-[#1D2421] shrink-0">
             {pdfMeta.total_pages}
           </span>
         </div>
         <button
           onClick={onClose}
-          className="p-1 hover:bg-[#121316] hover:text-white text-[#575A65] transition-colors cursor-pointer border border-transparent hover:border-[#121316]"
+          className="p-1 hover:bg-[#1D2421] hover:text-white text-[#555B56] transition-colors cursor-pointer border border-transparent hover:border-[#1D2421]"
           title="Sayfa Gezginini Gizle"
           aria-label="Sayfa Gezginini Gizle"
         >
@@ -83,15 +83,15 @@ export const ThumbnailStrip: React.FC<ThumbnailStripProps> = ({
               <div
                 className={`w-full relative bg-white transition-all overflow-hidden ${
                   isActive
-                    ? 'border-2 border-[#1E3A8A] shadow-[2px_2px_0px_0px_#1E3A8A] ring-2 ring-[#1E3A8A]/30'
-                    : 'border-2 border-[#121316]/30 hover:border-[#121316] hover:shadow-[2px_2px_0px_0px_#121316]/30'
+                    ? 'border-2 border-[#18312B] shadow-[2px_2px_0px_0px_#18312B] ring-2 ring-[#18312B]/30'
+                    : 'border border-[rgba(24,49,43,0.16)]/30 hover:border-[#1D2421] hover:shadow-[2px_2px_0px_0px_#1D2421]/30'
                 }`}
                 style={{ aspectRatio }}
               >
                 {/* Onaylı Sansür Rozeti (Sağ Üst) */}
                 {approvedCount > 0 && (
                   <div
-                    className="absolute top-1 right-1 z-10 px-1 py-0.5 bg-[#121316] text-[#FFFFFF] text-[9px] font-mono font-black brutal-shadow-sm flex items-center gap-0.5 border border-white/20"
+                    className="absolute top-1 right-1 z-10 px-1 py-0.5 bg-[#1D2421] text-[#FFFFFF] text-[9px] font-mono font-black brutal-shadow-sm flex items-center gap-0.5 border border-white/20"
                     title={`${approvedCount} onaylı sansür`}
                   >
                     <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
@@ -101,8 +101,8 @@ export const ThumbnailStrip: React.FC<ThumbnailStripProps> = ({
 
                 {/* Yükleniyor Spinner Göstergesi */}
                 {!loadedImages[pageIdx] && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-[#F4EFEA]/60 z-0">
-                    <span className="w-3 h-3 border-2 border-[#121316] border-t-transparent rounded-full animate-spin" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#F6F4EF]/60 z-0">
+                    <span className="w-3 h-3 border border-[rgba(24,49,43,0.16)] border-t-transparent rounded-full animate-spin" />
                   </div>
                 )}
 
@@ -134,8 +134,8 @@ export const ThumbnailStrip: React.FC<ThumbnailStripProps> = ({
               <div
                 className={`mt-1.5 px-2 py-0.5 text-[10px] font-mono font-bold text-center border transition-all ${
                   isActive
-                    ? 'bg-[#1E3A8A] text-white border-[#121316] shadow-[1px_1px_0px_0px_#121316]'
-                    : 'bg-[#F4EFEA] text-[#121316] border-[#121316]/30 group-hover:border-[#121316]'
+                    ? 'bg-[#18312B] text-white border-[#1D2421] shadow-[1px_1px_0px_0px_#1D2421]'
+                    : 'bg-[#F6F4EF] text-[#1D2421] border-[#1D2421]/30 group-hover:border-[#1D2421]'
                 }`}
               >
                 Sayfa {pageIdx + 1}

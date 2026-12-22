@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
+﻿import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 
@@ -38,7 +38,7 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 const TOAST_CONFIG = {
   success: {
     badge: 'BAŞARILI',
-    badgeClass: 'bg-emerald-100 text-emerald-900 border-[#121316]',
+    badgeClass: 'bg-emerald-100 text-emerald-900 border-[#1D2421]',
     accentColor: 'bg-emerald-500',
     iconColor: 'text-emerald-600',
     progressColor: 'bg-emerald-500',
@@ -46,7 +46,7 @@ const TOAST_CONFIG = {
   },
   error: {
     badge: 'HATA',
-    badgeClass: 'bg-rose-100 text-rose-900 border-[#121316]',
+    badgeClass: 'bg-rose-100 text-rose-900 border-[#1D2421]',
     accentColor: 'bg-rose-500',
     iconColor: 'text-rose-600',
     progressColor: 'bg-rose-500',
@@ -54,7 +54,7 @@ const TOAST_CONFIG = {
   },
   warning: {
     badge: 'UYARI',
-    badgeClass: 'bg-amber-100 text-amber-900 border-[#121316]',
+    badgeClass: 'bg-amber-100 text-amber-900 border-[#1D2421]',
     accentColor: 'bg-amber-500',
     iconColor: 'text-amber-600',
     progressColor: 'bg-amber-500',
@@ -62,10 +62,10 @@ const TOAST_CONFIG = {
   },
   info: {
     badge: 'BİLGİ',
-    badgeClass: 'bg-blue-100 text-blue-900 border-[#121316]',
-    accentColor: 'bg-[#1E3A8A]',
-    iconColor: 'text-[#1E3A8A]',
-    progressColor: 'bg-[#1E3A8A]',
+    badgeClass: 'bg-blue-100 text-blue-900 border-[#1D2421]',
+    accentColor: 'bg-[#18312B]',
+    iconColor: 'text-[#18312B]',
+    progressColor: 'bg-[#18312B]',
     Icon: Info,
   },
 };
@@ -95,7 +95,7 @@ const ToastCard: React.FC<ToastCardProps> = ({ toast, onClose }) => {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -12, scale: 0.95, transition: { duration: 0.15 } }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="pointer-events-auto w-full max-w-sm sm:max-w-md bg-[#FFFFFF] border-2 border-[#121316] shadow-[3px_3px_0px_#121316] flex flex-col overflow-hidden select-text"
+      className="pointer-events-auto w-full max-w-sm sm:max-w-md bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] shadow-[3px_3px_0px_#1D2421] flex flex-col overflow-hidden select-text"
       role="alert"
     >
       <div className="flex items-stretch min-h-[56px]">
@@ -116,7 +116,7 @@ const ToastCard: React.FC<ToastCardProps> = ({ toast, onClose }) => {
                 {config.badge}
               </span>
             </div>
-            <p className="text-xs font-semibold text-[#121316] leading-snug break-words">
+            <p className="text-xs font-semibold text-[#1D2421] leading-snug break-words">
               {message}
             </p>
           </div>
@@ -124,7 +124,7 @@ const ToastCard: React.FC<ToastCardProps> = ({ toast, onClose }) => {
           <button
             type="button"
             onClick={() => onClose(id)}
-            className="shrink-0 p-1 text-[#575A65] hover:text-[#121316] hover:bg-[#F4EFEA] border border-transparent hover:border-[#121316] transition-colors cursor-pointer"
+            className="shrink-0 p-1 text-[#555B56] hover:text-[#1D2421] hover:bg-[#F6F4EF] border border-transparent hover:border-[#1D2421] transition-colors cursor-pointer"
             aria-label="Kapat"
           >
             <X className="w-4 h-4" />
@@ -134,7 +134,7 @@ const ToastCard: React.FC<ToastCardProps> = ({ toast, onClose }) => {
 
       {/* 3.5s Otomatik Kapanma Zaman Çizgisi */}
       {duration > 0 && (
-        <div className="w-full h-1 bg-[#F4EFEA] border-t border-[#121316]/10 overflow-hidden">
+        <div className="w-full h-1 bg-[#F6F4EF] border-t border-[#1D2421]/10 overflow-hidden">
           <motion.div
             initial={{ width: '100%' }}
             animate={{ width: '0%' }}

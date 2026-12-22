@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Scissors,
@@ -132,12 +132,12 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-60 bg-[#121316]/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-60 bg-[#1D2421]/70 backdrop-blur-xs flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="w-full max-w-3xl bg-[#FFFFFF] border-2 border-[#121316] brutal-shadow p-6 sm:p-7 max-h-[92vh] overflow-y-auto"
+            className="w-full max-w-3xl bg-[#FFFFFF] border border-[rgba(24,49,43,0.16)] brutal-shadow p-6 sm:p-7 max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4 mb-4">
               <div className="flex items-center gap-3">
@@ -145,10 +145,10 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                   <Scissors className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-[#121316] tracking-tight">
+                  <h3 className="text-lg font-black text-[#1D2421] tracking-tight">
                     Belge Sınırlarından Böl (UYAP Onayı)
                   </h3>
-                  <p className="text-xs text-[#575A65] font-medium">
+                  <p className="text-xs text-[#555B56] font-medium">
                     Çıktı {sourceSizeFormatted} (sınır: {uyapLimitFormatted}). Hiçbir belge ortasından bölünmeden gruplandı; onaylayıp ayırın.
                   </p>
                 </div>
@@ -156,7 +156,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 border border-[#121316] text-[#121316] hover:bg-[#121316] hover:text-white transition-colors"
+                className="p-1.5 border border-[#1D2421] text-[#1D2421] hover:bg-[#1D2421] hover:text-white transition-colors"
                 aria-label="Kapat"
               >
                 <X className="w-4 h-4" />
@@ -179,12 +179,12 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                     <React.Fragment key={idx}>
                       <div
                         className={`p-3 border-2 ${
-                          grp.oversized ? 'border-red-600 bg-red-50' : 'border-[#121316] bg-[#F4EFEA]'
+                          grp.oversized ? 'border-red-600 bg-red-50' : 'border-[#1D2421] bg-[#F6F4EF]'
                         } flex flex-col sm:flex-row sm:items-start justify-between gap-3`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-black text-[#121316]">{grp.label}</span>
+                            <span className="text-xs font-black text-[#1D2421]">{grp.label}</span>
                             {grp.estimated_formatted && (
                               <span
                                 className={`text-[10px] font-mono font-bold px-1.5 py-0.5 border ${
@@ -196,7 +196,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                                 ~{grp.estimated_formatted}
                               </span>
                             )}
-                            <span className="text-[10px] font-mono text-[#575A65]">
+                            <span className="text-[10px] font-mono text-[#555B56]">
                               ({Math.max(1, grp.end_page - grp.start_page + 1)} sayfa)
                             </span>
                           </div>
@@ -209,7 +209,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                                     key={dIdx}
                                     type="button"
                                     onClick={() => setZoomPage(matchedDoc ? matchedDoc.start_page : grp.start_page)}
-                                    className="text-[10px] font-medium px-2 py-0.5 bg-white border border-[#121316]/30 text-[#121316] hover:border-[#0E254A] hover:text-[#0E254A] transition-colors text-left"
+                                    className="text-[10px] font-medium px-2 py-0.5 bg-white border border-[#1D2421]/30 text-[#1D2421] hover:border-[#18312B] hover:text-[#18312B] transition-colors text-left"
                                     title={matchedDoc ? `Sayfa ${matchedDoc.start_page} önizle` : 'İlk sayfayı önizle'}
                                   >
                                     {docTitle}
@@ -222,7 +222,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          <label className="text-[10px] font-bold text-[#575A65]">
+                          <label className="text-[10px] font-bold text-[#555B56]">
                             Başlangıç
                             <input
                               type="number"
@@ -230,11 +230,11 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                               max={totalPages}
                               value={grp.start_page}
                               onChange={(e) => updateGroupRange(idx, 'start_page', parseInt(e.target.value, 10))}
-                              className="ml-1 w-14 px-1.5 py-1 bg-white border border-[#121316] text-xs font-mono font-bold text-[#121316]"
+                              className="ml-1 w-14 px-1.5 py-1 bg-white border border-[#1D2421] text-xs font-mono font-bold text-[#1D2421]"
                             />
                           </label>
-                          <span className="text-xs font-bold text-[#575A65]">-</span>
-                          <label className="text-[10px] font-bold text-[#575A65]">
+                          <span className="text-xs font-bold text-[#555B56]">-</span>
+                          <label className="text-[10px] font-bold text-[#555B56]">
                             Bitiş
                             <input
                               type="number"
@@ -242,14 +242,14 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                               max={totalPages}
                               value={grp.end_page}
                               onChange={(e) => updateGroupRange(idx, 'end_page', parseInt(e.target.value, 10))}
-                              className="ml-1 w-14 px-1.5 py-1 bg-white border border-[#121316] text-xs font-mono font-bold text-[#121316]"
+                              className="ml-1 w-14 px-1.5 py-1 bg-white border border-[#1D2421] text-xs font-mono font-bold text-[#1D2421]"
                             />
                           </label>
                           {groups.length > 1 && (
                             <button
                               type="button"
                               onClick={() => removeGroup(idx)}
-                              className="p-1.5 border border-[#121316] bg-white text-red-700 hover:bg-red-600 hover:text-white transition-colors"
+                              className="p-1.5 border border-[#1D2421] bg-white text-red-700 hover:bg-red-600 hover:text-white transition-colors"
                               title="Parçayı kaldır"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -276,11 +276,11 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#121316]/15">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#1D2421]/15">
                   <button
                     type="button"
                     onClick={addGroup}
-                    className="brutal-btn px-3 py-2 bg-[#F4EFEA] text-[#121316] text-xs font-bold flex items-center gap-1.5 hover:bg-[#121316] hover:text-white"
+                    className="brutal-btn px-3 py-2 bg-[#F6F4EF] text-[#1D2421] text-xs font-bold flex items-center gap-1.5 hover:bg-[#1D2421] hover:text-white"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Parça Ekle</span>
@@ -290,7 +290,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="brutal-btn px-4 py-2 bg-[#F4EFEA] text-[#575A65] text-xs font-bold hover:bg-[#121316] hover:text-white"
+                      className="brutal-btn px-4 py-2 bg-[#F6F4EF] text-[#555B56] text-xs font-bold hover:bg-[#1D2421] hover:text-white"
                     >
                       Vazgeç
                     </button>
@@ -298,7 +298,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                       type="button"
                       onClick={handleSplit}
                       disabled={isSplitting}
-                      className="brutal-btn px-4 py-2 bg-[#0E254A] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#121316] disabled:opacity-60"
+                      className="brutal-btn px-4 py-2 bg-[#18312B] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#1D2421] disabled:opacity-60"
                     >
                       {isSplitting ? (
                         <>
@@ -321,16 +321,16 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                   {splitResult.parts.map((part) => (
                     <div
                       key={part.index}
-                      className="p-3 bg-[#F4EFEA] border border-[#121316] flex items-center justify-between gap-3 text-xs font-mono"
+                      className="p-3 bg-[#F6F4EF] border border-[#1D2421] flex items-center justify-between gap-3 text-xs font-mono"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-[#121316] truncate">{part.filename}</div>
-                        <div className="text-[11px] text-[#575A65]">
+                        <div className="font-bold text-[#1D2421] truncate">{part.filename}</div>
+                        <div className="text-[11px] text-[#555B56]">
                           Sayfa {part.start_page}-{part.end_page} ({part.page_count} sayfa)
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-bold text-[#121316]">{part.size_formatted}</span>
+                        <span className="font-bold text-[#1D2421]">{part.size_formatted}</span>
                         {part.under_uyap_limit ? (
                           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-100 border border-emerald-600 text-emerald-800 text-[10px] font-bold">
                             <CheckCircle2 className="w-3 h-3" /> UYAP OK
@@ -355,7 +355,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                         onErrorToast('Klasör Açılamadı', 'Çıktı klasörü açılamadı.');
                       }
                     }}
-                    className="brutal-btn px-4 py-2 bg-[#121316] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#0E254A]"
+                    className="brutal-btn px-4 py-2 bg-[#1D2421] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#18312B]"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Klasörde Göster</span>
@@ -363,7 +363,7 @@ export const SplitPreviewModal: React.FC<SplitPreviewModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="brutal-btn px-4 py-2 bg-[#F4EFEA] text-[#121316] text-xs font-bold hover:bg-[#121316] hover:text-white"
+                    className="brutal-btn px-4 py-2 bg-[#F6F4EF] text-[#1D2421] text-xs font-bold hover:bg-[#1D2421] hover:text-white"
                   >
                     Kapat
                   </button>
