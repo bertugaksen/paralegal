@@ -30,6 +30,8 @@ def ask_open_filename(file_type: str = "pdf"):
                 filetypes = [("Excel Tabloları", "*.xlsx *.xls"), ("Tüm Dosyalar", "*.*")]
             elif file_type == "word":
                 filetypes = [("Word Belgeleri", "*.docx *.doc"), ("Tüm Dosyalar", "*.*")]
+            elif file_type == "udf":
+                filetypes = [("UYAP Belgeleri", "*.udf"), ("Tüm Dosyalar", "*.*")]
             elif file_type in ("msg", "email"):
                 filetypes = [
                     ("E-Posta ve Outlook Dosyaları (*.eml, *.msg, *.pst, *.ost, *.mbox, *.oft)", "*.eml *.msg *.pst *.ost *.mbox *.oft"),
@@ -40,7 +42,8 @@ def ask_open_filename(file_type: str = "pdf"):
                 ]
             elif file_type in ("converter", "all_supported"):
                 filetypes = [
-                    ("Dönüştürülebilir Belgeler (Word, Excel, E-Posta & Görseller)", "*.docx *.doc *.xlsx *.xls *.msg *.eml *.pst *.ost *.mbox *.oft *.tiff *.tif *.jpeg *.jpg *.png *.bmp *.webp"),
+                    ("Dönüştürülebilir Belgeler (UDF, Word, Excel, E-Posta & Görseller)", "*.udf *.docx *.doc *.xlsx *.xls *.msg *.eml *.pst *.ost *.mbox *.oft *.tiff *.tif *.jpeg *.jpg *.png *.bmp *.webp"),
+                    ("UYAP Belgeleri (*.udf)", "*.udf"),
                     ("E-Posta ve Outlook Dosyaları (*.eml, *.msg, *.pst, *.ost, *.mbox, *.oft)", "*.eml *.msg *.pst *.ost *.mbox *.oft"),
                     ("Word Belgeleri (*.docx, *.doc)", "*.docx *.doc"),
                     ("Excel Tabloları (*.xlsx, *.xls)", "*.xlsx *.xls"),
@@ -81,7 +84,8 @@ def ask_open_filenames(file_type: str = "converter"):
                 dialog_title = "Birleştirilecek PDF Belgelerini Seçin"
             else:
                 filetypes = [
-                    ("Desteklenen Belgeler (Word, Excel, E-Posta & Görseller)", "*.docx *.doc *.xlsx *.xls *.msg *.eml *.pst *.ost *.mbox *.oft *.tiff *.tif *.jpeg *.jpg *.png *.bmp *.webp"),
+                    ("Desteklenen Belgeler (UDF, Word, Excel, E-Posta & Görseller)", "*.udf *.docx *.doc *.xlsx *.xls *.msg *.eml *.pst *.ost *.mbox *.oft *.tiff *.tif *.jpeg *.jpg *.png *.bmp *.webp"),
+                    ("UYAP Belgeleri (*.udf)", "*.udf"),
                     ("E-Posta ve Outlook Dosyaları (*.eml, *.msg, *.pst, *.ost, *.mbox, *.oft)", "*.eml *.msg *.pst *.ost *.mbox *.oft"),
                     ("Word Belgeleri (*.docx, *.doc)", "*.docx *.doc"),
                     ("Excel Tabloları (*.xlsx, *.xls)", "*.xlsx *.xls"),

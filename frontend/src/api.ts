@@ -324,6 +324,21 @@ export const api = {
     return safeJson(res, 'Word dönüştürme hatası');
   },
 
+  async convertUdf(
+    inputPath: string,
+    outputPath?: string
+  ): Promise<{ success: boolean; output_path: string }> {
+    const res = await apiFetch(`${API_BASE}/api/convert-udf`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        input_path: inputPath,
+        output_path: outputPath,
+      }),
+    });
+    return safeJson(res, 'UDF dönüştürme hatası');
+  },
+
   async convertMsg(
     inputPath: string,
     outputPath?: string

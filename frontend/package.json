@@ -10,6 +10,7 @@
     "test": "node scripts/run-tests.mjs"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "pdf-lib": "^1.17.1",

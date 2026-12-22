@@ -18,6 +18,7 @@ _MAX_PAGE_CACHE_ENTRIES = 64
 from core.converter import ImageConverter
 from core.excel_converter import ExcelConverter
 from core.word_converter import WordConverter
+from core.udf_converter import UDFConverter
 from core.msg_converter import MsgConverter
 from core.pdf_merger import PDFMerger
 from core.pdf_splitter import PDFSplitter
@@ -301,6 +302,19 @@ class RouteHandler:
         except Exception as e:
             self.server._send_json({"error": str(e)}, 500)
 
+    def convert_udf(self, path: str, data: Dict[str, Any]):
+        input_path = data.get("input_path")
+        if not input_path or not os.path.exists(input_path):
+            self.server._send_json({"error": "UDF dosyası bulunamadı"}, 404)
+            return
+        try:
+            res = UDFConverter.convert_to_pdf(
+                input_path=input_path, output_path=data.get("output_path")
+            )
+            self.server._send_json({"success": True, "output_path": res})
+        except Exception as e:
+            self.server._send_json({"error": str(e)}, 500)
+
     def convert_msg(self, path: str, data: Dict[str, Any]):
         input_path = data.get("input_path")
         if not input_path or not os.path.exists(input_path):
@@ -450,6 +464,8 @@ class RouteHandler:
                                 ExcelConverter.convert_excel_to_pdf(p_str, tmp_pdf, orientation=excel_opts.get("orientation", "auto"), fit_width=excel_opts.get("fit_width", True), repeat_header=excel_opts.get("repeat_header", True))
                             elif WordConverter.is_supported(p_str):
                                 WordConverter.convert_word_to_pdf(p_str, tmp_pdf)
+                            elif UDFConverter.is_supported(p_str):
+                                UDFConverter.convert_to_pdf(p_str, tmp_pdf)
                             elif MsgConverter.is_supported(p_str):
                                 MsgConverter.convert_msg_to_pdf(p_str, tmp_pdf)
                             elif ImageConverter.is_supported(p_str):
@@ -480,6 +496,8 @@ class RouteHandler:
                         results.append(ExcelConverter.convert_excel_to_pdf(p_str, out_path, orientation=excel_opts.get("orientation", "auto"), fit_width=excel_opts.get("fit_width", True), repeat_header=excel_opts.get("repeat_header", True)))
                     elif WordConverter.is_supported(p_str):
                         results.append(WordConverter.convert_word_to_pdf(p_str, out_path))
+                    elif UDFConverter.is_supported(p_str):
+                        results.append(UDFConverter.convert_to_pdf(p_str, out_path))
                     elif MsgConverter.is_supported(p_str):
                         results.append(MsgConverter.convert_msg_to_pdf(p_str, out_path))
                     else:
@@ -648,6 +666,7 @@ class RouteHandler:
             "/api/analyze-excel": self.analyze_excel,
             "/api/convert-excel": self.convert_excel,
             "/api/convert-word": self.convert_word,
+            "/api/convert-udf": self.convert_udf,
             "/api/convert-msg": self.convert_msg,
             "/api/convert-email": self.convert_msg,
             "/api/convert-images": self.convert_images,

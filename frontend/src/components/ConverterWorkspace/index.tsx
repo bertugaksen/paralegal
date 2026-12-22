@@ -35,6 +35,7 @@ import {
   isOutlookEmailFile,
   isSupportedImageFile
 } from '../../services/clientPdfEngine';
+import { convertUdfFileClientSide, isUdfFile } from '../../services/clientUdfEngine';
 import { DesktopUpsellModal } from '../DesktopUpsellModal';
 import { useToast } from '../../context/ToastContext';
 
@@ -77,7 +78,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
   }, []);
 
   const SUPPORTED_CONVERTER_EXTENSIONS = [
-    '.docx', '.doc', '.xlsx', '.xls',
+    '.docx', '.doc', '.xlsx', '.xls', '.udf',
     '.msg', '.eml', '.pst', '.ost', '.mbox', '.oft',
     '.tiff', '.tif', '.jpeg', '.jpg', '.png', '.bmp', '.webp', '.pdf'
   ];
@@ -233,20 +234,23 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
     }
 
     const validImages = files.filter(isSupportedImageFile);
-    if (validImages.length === 0 && !hasOfficeOrMsg) {
+    const validUdfs = files.filter(isUdfFile);
+    const validClientFiles = [...validUdfs, ...validImages];
+
+    if (validClientFiles.length === 0 && !hasOfficeOrMsg) {
       toast.error('Desteklenen görsel veya belge formatı bulunamadı.');
       return;
     }
 
     const newSizes: Record<string, { size_bytes: number; size_formatted: string }> = {};
     const newThumbs: Record<string, string> = {};
-    for (const f of validImages) {
+    for (const f of validClientFiles) {
       clientFilesMap.current.set(f.name, f);
       newSizes[f.name] = {
         size_bytes: f.size,
         size_formatted: formatBytes(f.size),
       };
-      if (!clientThumbnailsRef.current[f.name]) {
+      if (!isUdfFile(f) && !clientThumbnailsRef.current[f.name]) {
         newThumbs[f.name] = URL.createObjectURL(f);
       }
     }
@@ -258,7 +262,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
 
     setSelectedPaths((prev) => {
       const set = new Set(prev);
-      const toAdd = validImages.map((f) => f.name).filter((n) => !set.has(n));
+      const toAdd = validClientFiles.map((f) => f.name).filter((n) => !set.has(n));
       return [...prev, ...toAdd];
     });
     setResultMessage(null);
@@ -345,18 +349,37 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
     if (selectedPaths.length === 0) return;
 
     if (isWebMode()) {
-      const imageFiles = selectedPaths
+      const clientFiles = selectedPaths
         .map((p) => clientFilesMap.current.get(p))
         .filter((f): f is File => !!f);
 
-      if (imageFiles.length === 0) {
-        toast.error('Dönüştürülecek geçerli görsel bulunamadı.');
+      if (clientFiles.length === 0) {
+        toast.error('Dönüştürülecek geçerli dosya bulunamadı.');
         return;
       }
 
       setIsConverting(true);
       setResultMessage(null);
       try {
+        const udfFiles = clientFiles.filter((f) => isUdfFile(f));
+        const imageFiles = clientFiles.filter((f) => isSupportedImageFile(f));
+
+        if (udfFiles.length > 0 && imageFiles.length === 0) {
+          const generatedFiles: string[] = [];
+          for (const uFile of udfFiles) {
+            const uRes = await convertUdfFileClientSide(uFile);
+            downloadBlob(uRes.blob, uRes.filename);
+            generatedFiles.push(uRes.filename);
+          }
+          setResultMessage({
+            success: true,
+            text: `${udfFiles.length} adet UYAP (.udf) belgesi tarayıcınızda yerel olarak PDF'e dönüştürüldü ve indirildi.`,
+            files: generatedFiles,
+          });
+          toast.success('UDF dönüştürme tamamlandı ve indirildi.');
+          return;
+        }
+
         const inspection = await inspectFiles(imageFiles);
         if (inspection.exceedsLimit) {
           setClientInspection(inspection);
@@ -364,28 +387,32 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
           return;
         }
 
-        if (combineIntoOne) {
-          const result = await convertImagesToPdfClientSide(imageFiles, undefined, rotations);
-          downloadBlob(result.blob, result.filename);
-          setResultMessage({
-            success: true,
-            text: `${imageFiles.length} adet görsel başarıyla UYAP PDF formatına dönüştürüldü ve indirildi.`,
-            files: [result.filename],
-          });
-        } else {
-          const generatedFiles: string[] = [];
-          for (const imgFile of imageFiles) {
-            const stem = imgFile.name.replace(/\.[^/.]+$/, '');
-            const singleResult = await convertImagesToPdfClientSide([imgFile], `${stem}.pdf`, rotations);
-            downloadBlob(singleResult.blob, singleResult.filename);
-            generatedFiles.push(singleResult.filename);
-          }
-          setResultMessage({
-            success: true,
-            text: `${imageFiles.length} adet görsel ayrı ayrı UYAP PDF olarak dönüştürüldü ve indirildi.`,
-            files: generatedFiles,
-          });
+        const generatedFiles: string[] = [];
+        for (const uFile of udfFiles) {
+          const uRes = await convertUdfFileClientSide(uFile);
+          downloadBlob(uRes.blob, uRes.filename);
+          generatedFiles.push(uRes.filename);
         }
+
+        if (imageFiles.length > 0) {
+          if (combineIntoOne) {
+            const result = await convertImagesToPdfClientSide(imageFiles, undefined, rotations);
+            downloadBlob(result.blob, result.filename);
+            generatedFiles.push(result.filename);
+          } else {
+            for (const imgFile of imageFiles) {
+              const stem = imgFile.name.replace(/\.[^/.]+$/, '');
+              const singleResult = await convertImagesToPdfClientSide([imgFile], `${stem}.pdf`, rotations);
+              downloadBlob(singleResult.blob, singleResult.filename);
+              generatedFiles.push(singleResult.filename);
+            }
+          }
+        }
+        setResultMessage({
+          success: true,
+          text: `${clientFiles.length} adet belge başarıyla UYAP PDF formatına dönüştürüldü ve indirildi.`,
+          files: generatedFiles,
+        });
         toast.success('Dönüştürme tamamlandı ve indirildi.');
       } catch (err: any) {
         setResultMessage({
@@ -464,7 +491,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
         ref={fileInputRef}
         type="file"
         multiple
-        accept=".png,.jpg,.jpeg,.pdf,.docx,.xlsx,.msg,.eml"
+        accept=".png,.jpg,.jpeg,.pdf,.docx,.xlsx,.udf,.msg,.eml"
         className="hidden"
         onChange={async (e) => {
           if (e.target.files && e.target.files.length > 0) {
@@ -545,7 +572,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                 {isDragging ? 'Dosyaları Buraya Bırakın' : 'Dönüştürülecek dosyayı seçin.'}
               </h3>
               <p className="text-sm text-[#555B56] max-w-lg mx-auto mb-6 font-medium">
-                Word (.docx, .doc), Excel (.xlsx, .xls), E-Posta (.eml, .msg, .pst, .ost, .mbox, .oft) veya taranmış delil görsellerini (TIFF, JPEG, PNG, WEBP) seçin. Dosyaları buraya sürükleyip bırakabilir veya tıklayabilirsiniz.
+                UYAP (.udf), Word (.docx, .doc), Excel (.xlsx, .xls), E-Posta (.eml, .msg, .pst, .ost, .mbox, .oft) veya taranmış delil görsellerini (TIFF, JPEG, PNG, WEBP) seçin. Dosyaları buraya sürükleyip bırakabilir veya tıklayabilirsiniz.
               </p>
 
               <button className="brutal-btn py-3.5 px-8 bg-[#1D2421] text-white font-bold text-sm inline-flex items-center gap-2 hover:bg-[#18312B] transition-colors">
@@ -756,6 +783,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                   const ext = fileName.split('.').pop()?.toUpperCase() || '';
                   const isExcel = /\.(xlsx|xls)$/i.test(filePath);
                   const isWord = /\.(docx|doc)$/i.test(filePath);
+                  const isUdf = /\.udf$/i.test(filePath);
                   const isEmail = /\.(msg|eml|pst|ost|mbox|oft)$/i.test(filePath);
                   const rot = rotations[filePath] || 0;
                   const sizeInfo = fileSizes[filePath];
@@ -832,7 +860,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
 
                         {/* Canlı Küçük Resim Önizlemesi (Thumbnail / Excel İkonu) */}
                         <div className="w-12 h-12 bg-[#F6F4EF] border border-[#1D2421] shrink-0 overflow-hidden flex items-center justify-center relative select-none">
-                          {isWord ? (
+                          {isWord || isUdf ? (
                             <FileText className="w-6 h-6 text-[#18312B]" />
                           ) : isExcel ? (
                             <FileSpreadsheet className="w-6 h-6 text-[#18312B]" />
@@ -864,7 +892,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                             <span className={`px-1.5 py-0.2 border text-[10px] font-black ${
-                              isWord || isExcel || isEmail
+                              isWord || isUdf || isExcel || isEmail
                                 ? 'bg-[#18312B] text-white border-[#18312B]'
                                 : 'bg-[#F6F4EF] border-[#1D2421] text-[#1D2421]'
                             }`}>
@@ -909,7 +937,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
                         onMouseDown={(e) => e.stopPropagation()}
                       >
                         {/* 90° Sağa Döndür (Yalnızca görseller için) */}
-                        {!isExcel && !isWord && !isEmail && (
+                        {!isExcel && !isWord && !isUdf && !isEmail && (
                           <button
                             type="button"
                             onClick={() => rotateFile(filePath)}

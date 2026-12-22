@@ -259,7 +259,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
         ref={fileInputRef}
         type="file"
         multiple
-        accept=".pdf,.png,.jpg,.jpeg,.msg,.eml,.docx,.xlsx"
+        accept=".pdf,.png,.jpg,.jpeg,.udf,.msg,.eml,.docx,.xlsx"
         className="hidden"
         onChange={handleFileInputChange}
       />
