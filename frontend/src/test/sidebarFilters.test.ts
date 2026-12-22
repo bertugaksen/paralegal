@@ -100,10 +100,10 @@ test('Sidebar renders category filter chips bar with dynamic counts in document 
   assert.ok(!html.includes('Plaka'), 'Categories with 0 items should not be rendered');
   assert.ok(!html.includes('E-Posta'), 'Categories with 0 items should not be rendered');
 
-  // Active chip styling check: Tümü should have bg-[#1E3A8A] text-white
-  assert.ok(html.includes('bg-[#1E3A8A] text-white font-black brutal-shadow-sm'), 'Default selected chip (Tümü) should have dark blue active styling');
-  // Passive chips should have bg-[#F4EFEA]
-  assert.ok(html.includes('bg-[#F4EFEA] text-[#121316] font-bold hover:bg-[#121316] hover:text-white'), 'Inactive chips should have warm beige passive styling');
+  // Active chip styling check: Tümü should have bg-[#18312B] text-white
+  assert.ok(html.includes('bg-[#18312B] text-white font-black brutal-shadow-sm'), 'Default selected chip (Tümü) should have forest green active styling');
+  // Passive chips should have bg-[#F6F4EF]
+  assert.ok(html.includes('bg-[#F6F4EF] text-[#1D2421] font-bold hover:bg-[#1D2421] hover:text-white'), 'Inactive chips should have warm parchment passive styling');
 });
 
 test('Sidebar uses soft-brutalist border styling on redaction cards', () => {
@@ -142,7 +142,7 @@ test('Sidebar uses soft-brutalist border styling on redaction cards', () => {
     })
   );
 
-  // Verify cards use border-neutral-300 and hover:border-[#121316] instead of harsh 2px black borders
+  // Verify cards use border-neutral-300 and hover:border-[#1D2421] instead of harsh 2px black borders
   assert.ok(html.includes('border-neutral-300'), 'Cards should use soft-brutalist border-neutral-300');
-  assert.ok(html.includes('hover:border-[#121316]'), 'Cards should have hover:border-[#121316]');
+  assert.ok(html.includes('hover:border-[#1D2421]'), 'Cards should have hover:border-[#1D2421]');
 });

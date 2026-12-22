@@ -6,7 +6,6 @@ import {
   XCircle,
   X,
   FileText,
-  Zap,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { api } from '../../api';
@@ -50,7 +49,6 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
   } = useRedactorState();
 
   const wasDraggedRef = useRef<boolean>(false);
-  const [showSpeedRunBadge, setShowSpeedRunBadge] = useState<boolean>(true);
   const [isFocusMode, setIsFocusMode] = useState<boolean>(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isSealingModalOpen, setIsSealingModalOpen] = useState<boolean>(false);
@@ -1599,67 +1597,6 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                     {Math.abs(zoom - getFitWidthZoom()) <= 3 ? 'Genişliğe Sığdırıldı' : 'Sığdırmak için tıkla'}
                   </span>
                 </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Hızlı Klavye İnceleme Modu ("Speed-Run / Tinder for Redactions") Rozeti */}
-            <AnimatePresence>
-              {showSpeedRunBadge ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 0.9, y: 0 }}
-                  whileHover={{ opacity: 1 }}
-                  exit={{ opacity: 0, y: 15 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute bottom-6 left-8 z-40 bg-[#1D2421]/90 backdrop-blur-md text-[#F6F4EF] px-4 py-2 rounded-xl border border-white/20 shadow-2xl flex items-center gap-3 select-none text-xs transition-opacity"
-                >
-                  <div className="flex items-center gap-1.5 font-black text-amber-400 tracking-wide shrink-0">
-                    <Zap className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
-                    <span>Hızlı İnceleme:</span>
-                  </div>
-
-                  <div className="flex items-center gap-2 text-[11px] text-[#E4E4E7]">
-                    <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white/15 border border-white/30 rounded text-amber-300 shadow-sm">J</kbd>
-                      <span className="text-zinc-300">Sonraki</span>
-                    </span>
-                    <span className="text-white/30">|</span>
-                    <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white/15 border border-white/30 rounded text-amber-300 shadow-sm">K</kbd>
-                      <span className="text-zinc-300">Önceki</span>
-                    </span>
-                    <span className="text-white/30">|</span>
-                    <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white/15 border border-white/30 rounded text-amber-300 shadow-sm">Space</kbd>
-                      <span className="text-zinc-300">Onayla/Kaldır</span>
-                    </span>
-                    <span className="text-white/30">|</span>
-                    <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white/15 border border-white/30 rounded text-amber-300 shadow-sm">W</kbd>
-                      <span className="text-zinc-300">Muaf Tut</span>
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => setShowSpeedRunBadge(false)}
-                    className="ml-1 p-1 text-white/50 hover:text-white hover:bg-white/15 rounded transition-colors cursor-pointer"
-                    title="İpucunu Kapat"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.button
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.6 }}
-                  whileHover={{ opacity: 1 }}
-                  onClick={() => setShowSpeedRunBadge(true)}
-                  className="absolute bottom-6 left-8 z-40 bg-[#1D2421]/80 backdrop-blur-sm text-[#7A807B] hover:text-white px-2.5 py-1.5 rounded-lg border border-white/15 shadow-lg text-[11px] font-mono flex items-center gap-1.5 cursor-pointer transition-all"
-                  title="Hızlı İnceleme Kısayollarını Göster"
-                >
-                  <Zap className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Hızlı İnceleme [J, K, Space, W]</span>
-                </motion.button>
               )}
             </AnimatePresence>
           </div>

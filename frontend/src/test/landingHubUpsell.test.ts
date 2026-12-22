@@ -52,10 +52,10 @@ test('LandingHub.tsx and DesktopUpsellModal.tsx implement chancery requirements 
   const hubSource = fs.readFileSync(landingHubPath, 'utf8');
   const modalSource = fs.readFileSync(modalPath, 'utf8');
 
-  // 1. Header has Masaüstü Sürümünü İndir (.exe) linking to /downloads/Paralegal_Setup.exe with download attribute
+  // 1. Header has Masaüstü Sürümü (.exe) linking to /downloads/Paralegal_Setup.exe with download attribute
   assert.ok(
-    hubSource.includes('Masaüstü Sürümünü İndir (.exe)'),
-    'Header must contain Masaüstü Sürümünü İndir (.exe)'
+    hubSource.includes('Masaüstü Sürümü (.exe)'),
+    'Header must contain Masaüstü Sürümü (.exe)'
   );
   assert.ok(
     hubSource.includes('/downloads/Paralegal_Setup.exe'),
@@ -87,7 +87,7 @@ test('LandingHub.tsx and DesktopUpsellModal.tsx implement chancery requirements 
   );
 
   // 4. Quiet, dignified chancery assurance text at bottom
-  const assuranceText = 'Tüm işlemler tarayıcınızda yerel ortamda yürütülür; sunucuya hiçbir veri veya dosya aktarılmaz.';
+  const assuranceText = 'Tüm işlemler yerel ortamda yürütülür; sunucuya hiçbir veri veya dosya aktarılmaz.';
   assert.ok(hubSource.includes(assuranceText), 'LandingHub must contain exact assurance text');
 
   // 5. DesktopUpsellModal contents

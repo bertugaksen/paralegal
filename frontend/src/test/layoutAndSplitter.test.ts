@@ -22,8 +22,8 @@ test('App.tsx allows hub scrolling and bounds merger in flex-col h-full shell', 
 
 test('LandingHub.tsx supports responsive 4-card grid without clipping', () => {
   const content = read('components/LandingHub.tsx');
-  assert.match(content, /min-h-full flex flex-col justify-between/);
-  assert.match(content, /md:grid-cols-2 lg:grid-cols-4/);
+  assert.match(content, /min-h-full flex flex-col/);
+  assert.match(content, /grid-cols-1 sm:grid-cols-2 lg:grid-cols-4/);
   assert.match(content, /PDF Ayırıcı/);
   assert.match(content, /onSelectMode\('splitter'\)/);
 });
