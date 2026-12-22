@@ -43,3 +43,7 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local ONNX NER model binaries (>100MB; fetch via scripts/download_ner_model.py)
+assets/models/**/*.onnx
+assets/models/**/.cache/

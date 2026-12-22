@@ -41,6 +41,9 @@ hiddenimports = [
     "email",
     "email.policy",
     "email.message",
+    "numpy",
+    "onnxruntime",
+    "tokenizers",
 ]
 
 a = Analysis(

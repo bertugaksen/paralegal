@@ -199,12 +199,14 @@ class RouteHandler:
                         "rect": [e.rect[0], e.rect[1], e.rect[2], e.rect[3]], "confidence": e.confidence, "approved": e.approved
                     })
             doc.close()
+            from core.turkish_ner import TurkishNEREngine
             self.server._send_json({
                 "entities": all_entities,
                 "total": len(all_entities),
                 "is_scanned": text_analysis["is_scanned"],
                 "has_text_layer": text_analysis["has_text_layer"],
-                "total_chars": text_analysis["total_chars"]
+                "total_chars": text_analysis["total_chars"],
+                "ner_available": TurkishNEREngine.is_available(),
             })
         except Exception as e:
             self.server._send_json({"error": str(e)}, 500)

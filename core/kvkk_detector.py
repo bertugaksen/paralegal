@@ -993,6 +993,26 @@ class KVKKDetector:
                         "confidence": 1.0
                     })
 
+        # 15. Yerel Türkçe NER ONNX Motoru (Sözlük dışı kişi, kurum ve yer/adres adları)
+        try:
+            from core.turkish_ner import TurkishNEREngine
+            ner_entities = TurkishNEREngine.extract_entities(text)
+            if ner_entities:
+                existing_low = {r["value"].strip().lower() for r in results}
+                for ne in ner_entities:
+                    val_low = ne["value"].strip().lower()
+                    # Regex'in zaten yakaladığı aynı veya kapsayan metin varsa tekrar ekleme
+                    if val_low in existing_low:
+                        continue
+                    if any(val_low in ex or ex in val_low for ex in existing_low if len(ex) >= 4):
+                        # Daha uzun olanı koruyabilmek için yalnızca birebir kapsanan kısayı atla
+                        if any(val_low in ex for ex in existing_low):
+                            continue
+                    results.append(ne)
+                    existing_low.add(val_low)
+        except Exception:
+            pass
+
         # Mükerrerleri tekilleştir
         unique_results = []
         seen = set()
