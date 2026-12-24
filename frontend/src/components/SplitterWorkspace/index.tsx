@@ -16,6 +16,7 @@ import { SplitPreviewResponse, SplitExecuteResponse, SplitGroup } from '../../ty
 import { isWebMode } from '../../services/environment';
 import { DesktopUpsellModal } from '../DesktopUpsellModal';
 import { SplitBoundaryPreview, PageZoomModal } from '../MergerWorkspace/components/SplitBoundaryPreview';
+import { ThemeToggleButton } from '../ThemeToggleButton';
 
 interface SplitterWorkspaceProps {
   onBackToHub: () => void;
@@ -158,9 +159,12 @@ export const SplitterWorkspace: React.FC<SplitterWorkspaceProps> = ({
             <h1 className="text-sm font-black tracking-tight">UYAP PDF Ayırıcı</h1>
           </div>
         </div>
-        <span className="text-[11px] font-mono font-bold px-2 py-0.5 bg-[#F6F4EF] border border-[#1D2421]">
-          Güvenli Tavan: 9.8 MB
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-[11px] font-mono font-bold px-2 py-0.5 bg-[#F6F4EF] border border-[#1D2421]">
+            Güvenli Tavan: 9.8 MB
+          </span>
+          <ThemeToggleButton />
+        </div>
       </header>
 
       {/* Main Content */}

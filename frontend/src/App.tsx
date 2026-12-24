@@ -7,6 +7,7 @@ import { ConverterWorkspace } from './components/ConverterWorkspace';
 import { MergerWorkspace } from './components/MergerWorkspace';
 import { SplitterWorkspace } from './components/SplitterWorkspace';
 import { ToastProvider } from './context/ToastContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 export const App: React.FC = () => {
   const [mode, setMode] = useState<WorkspaceMode>('hub');
@@ -37,6 +38,7 @@ export const App: React.FC = () => {
   };
 
   return (
+    <ThemeProvider>
     <ToastProvider>
       <div
         className={`w-full h-screen bg-[#F6F4EF] text-[#1D2421] select-none ${
@@ -129,6 +131,7 @@ export const App: React.FC = () => {
         </AnimatePresence>
       </div>
     </ToastProvider>
+    </ThemeProvider>
   );
 };
 

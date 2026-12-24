@@ -30,6 +30,7 @@ import { DesktopUpsellModal } from '../DesktopUpsellModal';
 import { MergerSuccessModal, MergedResultInfo } from './components/MergerSuccessModal';
 import { SplitPreviewModal } from './components/SplitPreviewModal';
 import { ReorderablePdfCard } from './components/ReorderablePdfCard';
+import { ThemeToggleButton } from '../ThemeToggleButton';
 import { useListReorder } from '../../hooks/useFileReorder';
 
 interface MergerWorkspaceProps {
@@ -483,6 +484,7 @@ export const MergerWorkspace: React.FC<MergerWorkspaceProps> = ({
               <span>Listeyi Temizle</span>
             </button>
           )}
+          <ThemeToggleButton />
         </div>
       </header>
 

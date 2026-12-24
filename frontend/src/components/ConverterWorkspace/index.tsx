@@ -37,6 +37,7 @@ import {
 } from '../../services/clientPdfEngine';
 import { convertUdfFileClientSide, isUdfFile } from '../../services/clientUdfEngine';
 import { DesktopUpsellModal } from '../DesktopUpsellModal';
+import { ThemeToggleButton } from '../ThemeToggleButton';
 import { useToast } from '../../context/ToastContext';
 
 interface ConverterWorkspaceProps {
@@ -536,6 +537,7 @@ export const ConverterWorkspace: React.FC<ConverterWorkspaceProps> = ({
               <span>Listeyi Temizle</span>
             </button>
           )}
+          <ThemeToggleButton />
         </div>
       </header>
 

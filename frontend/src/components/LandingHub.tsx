@@ -29,6 +29,7 @@ import {
 } from '../services/clientPdfEngine';
 import { isWebMode } from '../services/environment';
 import { DesktopUpsellModal } from './DesktopUpsellModal';
+import { ThemeToggleButton } from './ThemeToggleButton';
 import { InteractiveDemoModal } from './InteractiveDemoModal';
 
 interface LandingHubProps {
@@ -320,6 +321,8 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                 <span className="hidden sm:inline">Çevrimdışı Güvenlik</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
               </div>
+
+              <ThemeToggleButton variant="onDark" />
             </div>
           </motion.div>
 

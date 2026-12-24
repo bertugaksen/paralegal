@@ -1359,6 +1359,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                       pageRefs.current[pageIdx] = el;
                     }}
                     data-page-index={pageIdx}
+                    data-pdf-page="true"
                     className="relative bg-white mx-auto shrink-0 select-none transition-all duration-75 mb-8 border border-[rgba(24,49,43,0.15)] shadow-paper-lg"
                     style={{
                       width: `${cardWidth}px`,

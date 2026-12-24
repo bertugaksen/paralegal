@@ -17,6 +17,10 @@ import '@fontsource/poppins/latin-900.css';
 import '@fontsource/poppins/latin-ext-900.css';
 import './index.css';
 import { initGlobalZoomGuard } from './utils/zoomGuard';
+import { getInitialTheme, applyThemeAttribute } from './context/ThemeContext';
+
+// İlk boyama öncesi sistem/kullanıcı temasını CSP uyumlu biçimde uygula
+applyThemeAttribute(getInitialTheme());
 
 // Global pencere zoom kilidini başlat (touchpad pinch ve ctrl+wheel koruması)
 initGlobalZoomGuard();

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PDFMeta } from '../../../types';
+import { ThemeToggleButton } from '../../ThemeToggleButton';
 
 interface ToolbarProps {
   onBackToHub: () => void;
@@ -124,6 +125,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       {/* Sağ Bölüm: Adli Kontrol ve Aksiyon Barı */}
       {pdfMeta && (
         <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2 shrink-0">
+          <ThemeToggleButton />
           {/* Zen Odak Modu Butonu */}
           {onToggleFocusMode && (
             <button
@@ -287,6 +289,13 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               )}
             </span>
           </button>
+        </div>
+      )}
+
+      {/* Sağ Üst Tema Anahtarı (her durumda görünür) */}
+      {!pdfMeta && (
+        <div className="flex items-center shrink-0">
+          <ThemeToggleButton />
         </div>
       )}
     </header>

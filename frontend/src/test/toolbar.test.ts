@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 import { Toolbar } from '../components/RedactorWorkspace/components/Toolbar';
+import { ThemeProvider } from '../context/ThemeContext';
 import { PDFMeta } from '../types';
 
 const mockPdfMeta: PDFMeta = {
@@ -18,7 +19,10 @@ const mockPdfMeta: PDFMeta = {
 
 test('Toolbar: Renders Undo/Redo buttons with disabled attribute when canUndo/canRedo are false', () => {
   const html = ReactDOMServer.renderToString(
-    React.createElement(Toolbar, {
+    React.createElement(
+      ThemeProvider,
+      null,
+      React.createElement(Toolbar, {
       onBackToHub: () => {},
       pdfMeta: mockPdfMeta,
       currentPage: 0,
@@ -41,6 +45,7 @@ test('Toolbar: Renders Undo/Redo buttons with disabled attribute when canUndo/ca
       onRescan: () => {},
       onSave: () => {},
     })
+    )
   );
 
   // Extract the button containing title="Geri Al (Ctrl+Z)"
@@ -57,7 +62,10 @@ test('Toolbar: Renders Undo/Redo buttons with disabled attribute when canUndo/ca
 
 test('Toolbar: Renders Undo/Redo buttons without disabled attribute when canUndo and canRedo are true', () => {
   const html = ReactDOMServer.renderToString(
-    React.createElement(Toolbar, {
+    React.createElement(
+      ThemeProvider,
+      null,
+      React.createElement(Toolbar, {
       onBackToHub: () => {},
       pdfMeta: mockPdfMeta,
       currentPage: 0,
@@ -80,6 +88,7 @@ test('Toolbar: Renders Undo/Redo buttons without disabled attribute when canUndo
       onRescan: () => {},
       onSave: () => {},
     })
+    )
   );
 
   const geriAlMatch = html.match(/<button[^>]*title="Geri Al \(Ctrl\+Z\)"[^>]*>/);
