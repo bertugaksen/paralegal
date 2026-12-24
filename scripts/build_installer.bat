@@ -9,7 +9,7 @@ echo.
 
 cd /d "%~dp0\.."
 
-echo [1/4] Python gereksinimleri kontrol ediliyor...
+echo [1/5] Python gereksinimleri kontrol ediliyor...
 pip install -r requirements.txt
 if errorlevel 1 (
     echo [HATA] Python paketleri yuklenemedi.
@@ -17,7 +17,19 @@ if errorlevel 1 (
 )
 
 echo.
-echo [2/4] Frontend (React + Tailwind) uretiliyor...
+echo [2/5] Yerel Turkce NER ONNX modeli kontrol ediliyor...
+if not exist "assets\models\turkish-ner-onnx\model_quantized.onnx" (
+    python scripts\download_ner_model.py
+    if errorlevel 1 (
+        echo [HATA] NER modeli indirilemedi.
+        exit /b 1
+    )
+) else (
+    echo NER modeli zaten mevcut.
+)
+
+echo.
+echo [3/5] Frontend (React + Tailwind) uretiliyor...
 cd frontend
 call npm.cmd run build
 if errorlevel 1 (
@@ -27,7 +39,7 @@ if errorlevel 1 (
 cd ..
 
 echo.
-echo [3/4] PyInstaller ile Paralegal dizini olusturuluyor...
+echo [4/5] PyInstaller ile Paralegal dizini olusturuluyor...
 pyinstaller --clean -y Paralegal.spec
 if not exist "dist\Paralegal\Paralegal.exe" (
     echo [HATA] PyInstaller derlemesi basarisiz oldu!
@@ -35,7 +47,7 @@ if not exist "dist\Paralegal\Paralegal.exe" (
 )
 
 echo.
-echo [4/4] Inno Setup ile Kurulum Sihirbazi (Setup.exe) derleniyor...
+echo [5/5] Inno Setup ile Kurulum Sihirbazi (Setup.exe) derleniyor...
 
 set "ISCC="
 if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" (
@@ -63,10 +75,10 @@ if errorlevel 1 (
 )
 
 echo.
-if exist "dist_installer\Paralegal_Kurulum_v1.0.0.exe" (
+if exist "dist_installer\Paralegal_Kurulum_*.exe" (
     echo ===================================================
     echo   KURULUM DOSYASI BASARIYLA URETILDI!
-    echo   Konum: dist_installer\Paralegal_Kurulum_v1.0.0.exe
+    echo   Konum: dist_installer\
     echo ===================================================
 ) else (
     echo [HATA] Kurulum dosyasi olusturulamadi!

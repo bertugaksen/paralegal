@@ -162,10 +162,10 @@ export const DesktopUpsellModal: React.FC<DesktopUpsellModalProps> = ({
               <div className="p-2.5 bg-[#FFFFFF] border border-[rgba(24,49,43,0.15)] flex flex-col gap-1">
                 <div className="flex items-center gap-1.5 text-[#18312B]">
                   <HardDrive className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-xs font-bold">Sınırsız Kapasite</span>
+                  <span className="text-xs font-bold">Yüksek Kapasite</span>
                 </div>
                 <p className="text-[11px] text-[#555B56] leading-snug">
-                  500+ sayfaya kadar ağır dava dosyalarını bellek sınırına takılmadan işleyin.
+                  Büyük dava dosyalarını (yüzlerce sayfa) tarayıcı bellek sınırına takılmadan yerel olarak işleyin.
                 </p>
               </div>
 
@@ -199,15 +199,15 @@ export const DesktopUpsellModal: React.FC<DesktopUpsellModalProps> = ({
               className="btn-primary-court w-full py-3.5 px-5 font-bold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2.5 text-center brutal-shadow hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all"
             >
               <Download className="w-4 h-4 text-[#C4623D] shrink-0" />
-              <span>Paralegal Masaüstü Sürümünü İndir (Setup.exe)</span>
+              <span>Windows Masaüstü Sürümünü İndir (Setup.exe)</span>
             </a>
 
             <div className="p-2.5 bg-[#EEEBE3] border border-[rgba(24,49,43,0.15)] text-[11px] text-[#555B56] leading-snug">
               <span className="font-bold text-[#1D2421] block mb-0.5">
-                Windows SmartScreen Kurulum Notu (3 Adım):
+                Platform ve İmza Bilgisi:
               </span>
               <span>
-                1. "Ek Bilgi" bağlantısına tıklayın. 2. "Yine de Çalıştır" butonuna basın. 3. %100 bağımsız açık kaynak yerel derleme olduğu için bu uyarı normaldir.
+                Masaüstü kurulum paketi şu an yalnızca Windows (64-bit) içindir ve kod imzalama sertifikasıyla henüz imzalanmamıştır. Kurulum dosyasını yalnızca resmi GitHub Releases sayfasından indirin.
               </span>
             </div>
 

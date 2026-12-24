@@ -40,6 +40,10 @@ test('vercel.json contains SPA rewrites, security headers, and binary download d
   const frameOptions = generalRule.headers.find((kv: any) => kv.key.toLowerCase() === 'x-frame-options');
   assert.ok(frameOptions, 'X-Frame-Options header must be present');
   assert.equal(frameOptions.value, 'DENY');
+
+  const cspHeader = generalRule.headers.find((kv: any) => kv.key.toLowerCase() === 'content-security-policy');
+  assert.ok(cspHeader, 'Content-Security-Policy header must be present');
+  assert.ok(cspHeader.value.includes("connect-src 'self'"), "CSP must lock connect-src to 'self'");
 });
 
 test('LandingHub.tsx and DesktopUpsellModal.tsx implement chancery requirements without emojis', () => {
@@ -96,8 +100,13 @@ test('LandingHub.tsx and DesktopUpsellModal.tsx implement chancery requirements 
     'Modal must present formal memory limit explanation'
   );
   assert.ok(
-    modalSource.includes('Paralegal Masaüstü Sürümünü İndir (Setup.exe)'),
-    'Modal must provide prominent button text'
+    modalSource.includes('Windows Masaüstü Sürümünü İndir (Setup.exe)'),
+    'Modal must provide prominent Windows button text'
+  );
+  assert.equal(
+    modalSource.includes('Yine de Çalıştır'),
+    false,
+    'Modal must not teach users to bypass SmartScreen'
   );
   assert.ok(modalSource.includes('Kapat'), 'Modal must provide secondary button Kapat');
 
