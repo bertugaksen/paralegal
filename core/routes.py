@@ -188,22 +188,33 @@ class RouteHandler:
             doc = fitz.open(pdf_path)
             text_analysis = KVKKDetector.analyze_document_text_layer(doc)
             all_entities = []
+            unlocated_entities = []
+            partial_entities = []
+            scanned_page_indices = []
             for page_idx in range(len(doc)):
-                page_ents = KVKKDetector.scan_pdf_page(
+                if not doc[page_idx].get_text().strip():
+                    scanned_page_indices.append(page_idx)
+                    continue
+                page_ents, page_unlocated, page_partial = KVKKDetector.scan_pdf_page_with_diagnostics(
                     doc[page_idx], page_index=page_idx, custom_keywords=custom_keywords,
                     **{f"detect_{k}": filters.get(k, True) for k in ["names", "companies", "dockets", "tckn", "vkn", "iban", "phone", "plate", "email", "address", "identity", "property"]}
                 )
-                for e in page_ents:
+                for idx, e in enumerate(page_ents):
                     all_entities.append({
-                        "id": f"{page_idx}_{round(e.rect[0])}_{round(e.rect[1])}",
+                        "id": f"{page_idx}_{idx}_{round(e.rect[0])}_{round(e.rect[1])}",
                         "category": e.category, "value": e.value, "page_number": e.page_number,
                         "rect": [e.rect[0], e.rect[1], e.rect[2], e.rect[3]], "confidence": e.confidence, "approved": e.approved
                     })
+                unlocated_entities.extend(page_unlocated)
+                partial_entities.extend(page_partial)
             doc.close()
             from core.turkish_ner import TurkishNEREngine
             self.server._send_json({
                 "entities": all_entities,
                 "total": len(all_entities),
+                "unlocated_entities": unlocated_entities,
+                "partial_entities": partial_entities,
+                "scanned_page_indices": scanned_page_indices,
                 "is_scanned": text_analysis["is_scanned"],
                 "has_text_layer": text_analysis["has_text_layer"],
                 "total_chars": text_analysis["total_chars"],
@@ -224,9 +235,9 @@ class RouteHandler:
             doc = fitz.open(pdf_path)
             found = []
             for p_idx in range(len(doc)):
-                for r in doc[p_idx].search_for(search_text):
+                for s_idx, r in enumerate(doc[p_idx].search_for(search_text)):
                     found.append({
-                        "id": f"{p_idx}_{round(r.x0)}_{round(r.y0)}",
+                        "id": f"srch_{p_idx}_{s_idx}_{round(r.x0)}_{round(r.y0)}",
                         "category": "OZEL_KELIME", "value": search_text, "page_number": p_idx,
                         "rect": [r.x0, r.y0, r.x1, r.y1], "confidence": 1.0, "approved": True
                     })

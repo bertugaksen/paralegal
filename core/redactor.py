@@ -5,12 +5,22 @@ Yalnızca siyah kutu çizmekle kalmaz; PDF'in ikili (binary) akışından
 ilgili karakterleri, vektörleri ve resim piksellerini kalıcı olarak imha eder.
 """
 
+import hashlib
 import os
 import re
 from typing import List, Tuple, Optional, Dict, Any
 import pymupdf as fitz
 
 from core.utils import get_logger
+
+
+def _compute_file_sha256(file_path: str) -> str:
+    """Dosyanın gerçek SHA-256 özetini (hex) hesaplar."""
+    h = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 class PDFRedactor:
@@ -57,7 +67,9 @@ class PDFRedactor:
         if out_dir:
             os.makedirs(out_dir, exist_ok=True)
 
+        input_sha256 = _compute_file_sha256(input_pdf_path)
         doc = fitz.open(input_pdf_path)
+        original_page_count = len(doc)
         total_applied = 0
 
         # Sayfalara göre grupla
@@ -105,47 +117,57 @@ class PDFRedactor:
                 images=fitz.PDF_REDACT_IMAGE_PIXELS
             )
 
-        if attach_certificate:
-            try:
-                cert_page = doc.new_page(width=595.32, height=841.92)
-                rect_outer = fitz.Rect(36, 36, 559.32, 805.92)
-                rect_inner = fitz.Rect(40, 40, 555.32, 801.92)
-                cert_page.draw_rect(rect_outer, color=(0.05, 0.15, 0.3), width=1.5)
-                cert_page.draw_rect(rect_inner, color=(0.05, 0.15, 0.3), width=0.5)
+        # Sayfa metni dışındaki tüm kalıntı alanları temizle:
+        # yorumlar (annots), form alanları (widgets), yer imleri (TOC), ek dosyalar, XMP, JS, linkler, küçük resimler
+        for page in doc:
+            for annot in list(page.annots() or []):
+                try:
+                    page.delete_annot(annot)
+                except Exception:
+                    pass
+            for widget in list(page.widgets() or []):
+                try:
+                    page.delete_widget(widget)
+                except Exception:
+                    pass
 
-                import datetime
-                now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
-                proto_no = f"PL-{datetime.datetime.now().strftime('%Y%m%d')}/{os.getpid()}"
+        try:
+            doc.set_toc([])
+        except Exception:
+            pass
 
-                cert_text = (
-                    "T.C. PARALEGAL ADLI BILISIM MUHURLEME VE KVKK IMHA BERATI\n\n"
-                    f"TUTANAK PROTOKOLU: {proto_no}\n"
-                    f"DUZENLENME TARIHI: {now_str}\n"
-                    "----------------------------------------------------------------------------------------\n\n"
-                    f"BELGE ADI: {os.path.basename(input_pdf_path)}\n"
-                    f"ORIJINAL SAYFA SAYISI: {len(doc) - 1} (+1 Adli Imha Berati Eki)\n"
-                    f"KALICI IMHA EDILEN VARLIK: {total_applied} Kalem\n"
-                    "UYGULANAN ADLI YONTEM: PyMuPDF Vektorel Glif ve Piksel Kazima (DoD 5220.22-M)\n"
-                    "GUVENLIK MODELI: %100 Yerel / Cevrimdisi Adli Bellek Ici Kazima (Air-Gapped)\n\n"
-                    "HUKUKI BEYAN VE ADLI TAAHHUT:\n"
-                    "Isbu belgede yer alan ucuncu sahislar ve taraflara ait kisisel veriler, 6698 sayili\n"
-                    "Kisisel Verilerin Korunmasi Kanunu (KVKK) ve Turk Ceza Kanunu (TCK 136) uyarinca\n"
-                    "adli duzeyde kalici ve geri dondurulemez bicimde imha edilmistir. Belge iceriginde\n"
-                    "karartilan alanlarin altinda hicbir gizli metin veya vektorel veri kalintisi birakilmamistir.\n\n"
-                    "TASDIK EDEN YAZILIM: Paralegal Yerel Hukuk Istasyonu\n"
-                    "[ ADLI MUHUR: ONAYLANDI VE MUHURLENDI ]\n"
-                )
-                cert_page.insert_textbox(fitz.Rect(55, 60, 540, 780), cert_text, fontsize=10, fontname="helv", color=(0.08, 0.09, 0.1))
-            except Exception as exc:
-                get_logger("redactor").warning("Adli imha beratı eklenemedi: %s", exc)
+        try:
+            for emb_name in list(doc.embfile_names()):
+                doc.embfile_del(emb_name)
+        except Exception:
+            pass
 
-        # PDF metaverilerini (yazar adı, bilgisayar adı, oluşturucu vb.) sıfırla
+        try:
+            doc.scrub(
+                attached_files=True,
+                clean_pages=True,
+                embedded_files=True,
+                hidden_text=True,
+                javascript=True,
+                metadata=True,
+                redactions=True,
+                redact_images=0,
+                remove_links=True,
+                reset_fields=True,
+                reset_responses=True,
+                thumbnails=True,
+                xml_metadata=True,
+            )
+        except Exception as exc:
+            get_logger("redactor").warning("PyMuPDF scrub sırasında uyarı: %s", exc)
+
+        try:
+            doc.del_xml_metadata()
+        except Exception:
+            pass
         doc.set_metadata({})
 
         # PDF'i tamamen temizleyip sıkıştırarak kaydet
-        # garbage=4: Silinen metin ve öksüz nesneleri ikili dosyadan tamamen siler
-        # deflate=True: Dosyayı optimize eder
-        # clean=True: İçerik akışlarındaki artıkları temizler
         doc.save(
             output_pdf_path,
             garbage=4,
@@ -156,14 +178,75 @@ class PDFRedactor:
         )
         doc.close()
 
-        # UYAP 10 MB Dosya Boyutu Koruması
+        # UYAP 9.8 MB Dosya Boyutu Koruması
         uyap_opt = cls.optimize_for_uyap_if_needed(output_pdf_path)
 
-        # Doğrulama: Kaydedilen dosyada metin katmanının gerçekten temizlendiğini kontrol et
-        verification = cls.verify_redacted_pdf(
-            output_pdf_path,
-            [it.get("value") for it in redaction_items if it.get("value") and it.get("approved", True)]
-        )
+        # Doğrulama: Kaydedilen dosyada sayfa metni ve ek alanların (yorum, form, yer imi, ek dosya, üstveri, XMP) temizliğini kontrol et
+        approved_values = [
+            it.get("value") for it in redaction_items if it.get("value") and it.get("approved", True)
+        ]
+        verification = cls.verify_redacted_pdf(output_pdf_path, approved_values)
+
+        # Sade ve dürüst "İşlem Özeti" sayfası (yalnızca talep edilirse; kaynak dosya adı ve abartılı beyanlar yok)
+        if attach_certificate:
+            try:
+                import datetime
+                now_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
+                verify_line = (
+                    "GECTI (onaylanan kelimeler metin, ustveri, XMP, yer imi, yorum, form ve eklerde bulunamadi)"
+                    if verification["all_cleared"]
+                    else f"UYARI: {len(verification['leaked_words'])} deger dosyada hala tespit edildi ({', '.join(sorted(set(verification['leaked_words']))[:5])})"
+                )
+                summary_text = (
+                    "PARALEGAL - ANONIMLESTIRME ISLEM OZETI\n\n"
+                    f"ISLEM TARIHI: {now_str}\n"
+                    f"KAYNAK DOSYA SHA-256: {input_sha256}\n"
+                    "----------------------------------------------------------------------------------------\n\n"
+                    f"ORIJINAL SAYFA SAYISI: {original_page_count} (+1 Islem Ozeti Sayfasi)\n"
+                    f"UYGULANAN KAPATMA ALANI: {total_applied} Adet\n"
+                    "UYGULANAN ISLEM: Secili alanlarin metin ve alt gorsel piksellerinin kaldirilmasi\n"
+                    "TEMIZLENEN EK ALANLAR: Yorumlar, form alanlari, yer imleri, ek dosyalar, ustveri ve XMP\n\n"
+                    f"KONTROL SONUCU: {verify_line}\n\n"
+                    "NOT:\n"
+                    "Bu sayfa yalnizca Paralegal yerel masaustu yaziliminin gerceklestirdigi islemlerin\n"
+                    "teknik ozetidir. Resmi belge niteligi tasimaz. Gorsel olarak gomulu metinleri ve\n"
+                    "yuklenen dosyanin son halini paylasmadan once gozle kontrol ediniz.\n"
+                )
+                tmp_cert_path = output_pdf_path + ".summary_tmp.pdf"
+                doc_out = fitz.open(output_pdf_path)
+                try:
+                    cert_page = doc_out.new_page(width=595.32, height=841.92)
+                    rect_outer = fitz.Rect(36, 36, 559.32, 805.92)
+                    cert_page.draw_rect(rect_outer, color=(0.09, 0.19, 0.17), width=1.2)
+                    cert_page.insert_textbox(
+                        fitz.Rect(55, 60, 540, 780),
+                        summary_text,
+                        fontsize=10,
+                        fontname="helv",
+                        color=(0.08, 0.09, 0.1),
+                    )
+                    doc_out.set_metadata({})
+                    try:
+                        doc_out.del_xml_metadata()
+                    except Exception:
+                        pass
+                    doc_out.save(
+                        tmp_cert_path,
+                        garbage=4,
+                        deflate=True,
+                        deflate_images=True,
+                        deflate_fonts=True,
+                        clean=True,
+                    )
+                finally:
+                    doc_out.close()
+                import shutil
+                shutil.move(tmp_cert_path, output_pdf_path)
+            except Exception as exc:
+                get_logger("redactor").warning("İşlem özeti sayfası eklenemedi: %s", exc)
+
+        final_size = os.path.getsize(output_pdf_path) if os.path.exists(output_pdf_path) else 0
+        output_sha256 = _compute_file_sha256(output_pdf_path) if os.path.exists(output_pdf_path) else ""
 
         return {
             "success": True,
@@ -171,9 +254,13 @@ class PDFRedactor:
             "total_redactions": total_applied,
             "verification_passed": verification["all_cleared"],
             "leaked_words": verification["leaked_words"],
+            "leaked_locations": verification.get("leaked_locations", {}),
+            "input_sha256": input_sha256,
+            "output_sha256": output_sha256,
             "uyap_optimized": uyap_opt.get("optimized", False),
-            "file_size": uyap_opt.get("final_size", os.path.getsize(output_pdf_path) if os.path.exists(output_pdf_path) else 0),
-            "under_uyap_limit": uyap_opt.get("under_uyap_limit", True),
+            "compression_tier": uyap_opt.get("compression_tier", "none"),
+            "file_size": final_size,
+            "under_uyap_limit": final_size <= PDFRedactor.UYAP_SAFE_MAX_BYTES,
         }
 
     # Kolaylık ve geriye dönük uyumluluk için alias
@@ -399,35 +486,111 @@ class PDFRedactor:
     @classmethod
     def verify_redacted_pdf(cls, pdf_path: str, sensitive_words: List[Optional[str]]) -> Dict[str, Any]:
         """
-        Üretilen PDF'in metin katmanını denetleyerek sansürlenen kelimelerin
-        gerçekten yok edildiğini test eder.
+        Üretilen PDF'in tüm yüzeylerini denetleyerek sansürlenen kelimelerin
+        gerçekten yok edildiğini test eder:
+        - Sayfa metni
+        - Standart üstveri (metadata)
+        - XMP XML üstverisi
+        - Yer imleri (TOC / bookmarks)
+        - Yorum / not açıklamaları (annots)
+        - Form alanları (widgets)
+        - Ek dosyalar (embedded files — PDF ise iç metni dâhil)
         """
+        surfaces: Dict[str, str] = {
+            "sayfa_metni": "",
+            "ustveri": "",
+            "xmp": "",
+            "yer_imleri": "",
+            "yorumlar": "",
+            "form_alanlari": "",
+            "ek_dosyalar": "",
+        }
+
         doc = fitz.open(pdf_path)
-        all_text = ""
-        for page in doc:
-            all_text += " " + page.get_text()
-        doc.close()
+        try:
+            page_texts: List[str] = []
+            annot_texts: List[str] = []
+            widget_texts: List[str] = []
+            for page in doc:
+                page_texts.append(page.get_text())
+                for annot in list(page.annots() or []):
+                    info = annot.info or {}
+                    for k in ("content", "title", "subject"):
+                        v = info.get(k)
+                        if v:
+                            annot_texts.append(str(v))
+                for widget in list(page.widgets() or []):
+                    if widget.field_name:
+                        widget_texts.append(str(widget.field_name))
+                    if widget.field_value:
+                        widget_texts.append(str(widget.field_value))
+
+            surfaces["sayfa_metni"] = " ".join(page_texts)
+            surfaces["yorumlar"] = " ".join(annot_texts)
+            surfaces["form_alanlari"] = " ".join(widget_texts)
+
+            meta = doc.metadata or {}
+            surfaces["ustveri"] = " ".join(str(v) for v in meta.values() if v)
+            try:
+                surfaces["xmp"] = doc.get_xml_metadata() or ""
+            except Exception:
+                surfaces["xmp"] = ""
+            try:
+                surfaces["yer_imleri"] = " ".join(str(item[1]) for item in (doc.get_toc() or []) if len(item) >= 2)
+            except Exception:
+                surfaces["yer_imleri"] = ""
+
+            emb_parts: List[str] = []
+            try:
+                for emb_name in list(doc.embfile_names()):
+                    emb_parts.append(str(emb_name))
+                    raw = doc.embfile_get(emb_name)
+                    if raw:
+                        if raw[:4] == b"%PDF":
+                            try:
+                                sub_doc = fitz.open(stream=raw, filetype="pdf")
+                                try:
+                                    emb_parts.extend(p.get_text() for p in sub_doc)
+                                finally:
+                                    sub_doc.close()
+                            except Exception:
+                                pass
+                        else:
+                            emb_parts.append(raw.decode("utf-8", errors="ignore"))
+            except Exception:
+                pass
+            surfaces["ek_dosyalar"] = " ".join(emb_parts)
+        finally:
+            doc.close()
 
         # Kesme işareti varyasyonlarını (', ’, ʼ, ‘, `, ´) standartlaştır
-        norm_all_text = re.sub(r"['’ʼ‘`´]", "'", all_text)
+        norm_surfaces = {k: re.sub(r"['’ʼ‘`´]", "'", v) for k, v in surfaces.items()}
 
-        leaked = []
+        leaked: List[str] = []
+        leaked_locations: Dict[str, List[str]] = {}
+
         for word in sensitive_words:
             if not word or len(word.strip()) < 3:
                 continue
-            # Eğer kelime hala düz metin olarak okunabiliyorsa sızıntı var demektir
             clean_word = word.strip()
             norm_word = re.sub(r"['’ʼ‘`´]", "'", clean_word)
-            # Boşlukları esnek eşleştirme için \s+ yap ve Türkçe uyumlu sınır kontrolü sağla
             parts = [re.escape(p) for p in norm_word.split()]
             escaped_word = r"\s+".join(parts)
             prefix = r"(?<!\w)" if re.match(r"^\w", norm_word) else ""
             suffix = r"(?!\w)" if re.search(r"\w$", norm_word) else ""
             pattern = rf"{prefix}{escaped_word}{suffix}"
-            if re.search(pattern, norm_all_text, flags=re.IGNORECASE):
+
+            found_in: List[str] = []
+            for surf_name, surf_text in norm_surfaces.items():
+                if surf_text and re.search(pattern, surf_text, flags=re.IGNORECASE):
+                    found_in.append(surf_name)
+
+            if found_in:
                 leaked.append(clean_word)
+                leaked_locations[clean_word] = found_in
 
         return {
             "all_cleared": len(leaked) == 0,
             "leaked_words": leaked,
+            "leaked_locations": leaked_locations,
         }

@@ -54,6 +54,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
   const [isSealingModalOpen, setIsSealingModalOpen] = useState<boolean>(false);
   const [showUpsellModal, setShowUpsellModal] = useState<boolean>(false);
   const [isRunningOcr, setIsRunningOcr] = useState<boolean>(false);
+  const [scanDiagnosticsBanner, setScanDiagnosticsBanner] = useState<string | null>(null);
   const scanAbortRef = useRef<AbortController | null>(null);
 
   const selectedRedactionIdRef = useRef<string | null>(selectedRedactionId);
@@ -417,6 +418,7 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
     const controller = new AbortController();
     scanAbortRef.current = controller;
     setIsScanning(true);
+    setScanDiagnosticsBanner(null);
     try {
       const res = await api.scanPDF(path, currentFilters, [], controller.signal);
       if (controller.signal.aborted) return;
@@ -432,10 +434,39 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
         const val = item.value.toLowerCase().trim();
         return !currentWhitelist.some((wl) => val.includes(wl.toLowerCase().trim()));
       });
-      setRedactions(filtered);
+      // Elle çizilen kutuları yeniden tarama / filtre değişiminde koru
+      setRedactions((prev) => {
+        const manuals = prev.filter(
+          (r) => r.category === 'MANUEL' || r.id.startsWith('manual_')
+        );
+        return [...filtered, ...manuals];
+      });
+
+      const notices: string[] = [];
+      if (res.scanned_page_indices && res.scanned_page_indices.length > 0 && res.is_scanned === false) {
+        const pageLabels = res.scanned_page_indices.slice(0, 12).map((i) => i + 1).join(', ');
+        const extra = res.scanned_page_indices.length > 12 ? ` (+${res.scanned_page_indices.length - 12})` : '';
+        notices.push(`Metin katmanı olmayan (taranamayan) sayfalar: ${pageLabels}${extra}.`);
+      }
+      if (res.unlocated_entities && res.unlocated_entities.length > 0) {
+        const sample = res.unlocated_entities.slice(0, 3).map((u) => `"${u.value}"`).join(', ');
+        notices.push(`${res.unlocated_entities.length} tespitin koordinatı bulunamadı (${sample}) — elle kontrol edin.`);
+      }
+      if (res.partial_entities && res.partial_entities.length > 0) {
+        notices.push(`${res.partial_entities.length} uzun ifade yalnızca kısmen eşleştirildi — elle kontrol edin.`);
+      }
+      if (res.ner_available === false) {
+        notices.push('Yerel NER modeli yüklü değil; yalnızca kural/regex tabanlı tarama çalıştı.');
+      }
+      if (notices.length > 0) {
+        setScanDiagnosticsBanner(notices.join(' | '));
+      }
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       console.error('Tarama hatası:', err);
+      const errMsg = err?.message || 'Belge taranırken beklenmeyen bir hata oluştu.';
+      setScanDiagnosticsBanner(`Tarama hatası: ${errMsg} (Liste güvenilir değildir; lütfen tekrar deneyin.)`);
+      toast.error(`Tarama hatası: ${errMsg}`);
     } finally {
       if (scanAbortRef.current === controller) {
         setIsScanning(false);
@@ -1105,8 +1136,29 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
         redactionOverlay,
         attachCertificate
       );
-      setSaveStatus(`Adli olarak mühürlendi: ${result.output_path} (${result.redactions_applied || result.total_redactions} alan imha edildi)`);
-      toast.success('Belge başarıyla adli olarak mühürlendi ve kaydedildi!');
+      const count = result.redactions_applied || result.total_redactions;
+      const shaShort = result.output_sha256 ? ` | SHA-256: ${String(result.output_sha256).slice(0, 12)}...` : '';
+      const grayNote =
+        result.uyap_optimized && result.compression_tier === 'grayscale'
+          ? ' (UYAP boyutu için görseller gri tona indirildi)'
+          : '';
+
+      if (result.verification_passed === false) {
+        const leakedList: string[] = Array.isArray(result.leaked_words) ? result.leaked_words : [];
+        const locMap: Record<string, string[]> = result.leaked_locations || {};
+        const detail = leakedList
+          .slice(0, 5)
+          .map((w) => {
+            const locs = locMap[w]?.join('/') || '';
+            return locs ? `${w} [${locs}]` : w;
+          })
+          .join(', ');
+        setSaveStatus(`UYARI - SIZINTI TESPİT EDİLDİ: ${result.output_path} (${count} alan kapatıldı, ancak şu veriler dosyada hâlâ okunabiliyor: ${detail})${shaShort}`);
+        toast.error(`Kontrol uyarısı: Dosyada hâlâ okunabilen veri tespit edildi (${detail || 'detay için panele bakın'}). Dosyayı paylaşmayın!`);
+      } else {
+        setSaveStatus(`Kaydedildi: ${result.output_path} (${count} alan kapatıldı; otomatik kontrol geçti)${grayNote}${shaShort}`);
+        toast.success(`Belge kaydedildi ve otomatik kontrol geçti (${count} alan).${grayNote}`);
+      }
       setIsSealingModalOpen(false);
     } catch (err: any) {
       toast.error(`Mühürleme hatası: ${err.message}`);
@@ -1212,6 +1264,31 @@ export const RedactorWorkspace: React.FC<RedactorWorkspaceProps> = ({ onBackToHu
                   <X className="w-4 h-4 stroke-[2.5]" />
                 </button>
               </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Tarama Tanı ve Eksik Kapsam Uyarısı */}
+      <AnimatePresence>
+        {scanDiagnosticsBanner && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="bg-amber-100 border-b border-amber-700/40 px-4 py-2 z-20 shrink-0 select-none"
+          >
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+              <span className="text-xs font-bold text-[#1D2421] leading-snug">
+                {scanDiagnosticsBanner}
+              </span>
+              <button
+                type="button"
+                onClick={() => setScanDiagnosticsBanner(null)}
+                className="px-2 py-0.5 border border-[#1D2421] bg-white text-[10px] font-bold hover:bg-[#1D2421] hover:text-white transition-colors shrink-0 cursor-pointer"
+              >
+                Kapat
+              </button>
             </div>
           </motion.div>
         )}

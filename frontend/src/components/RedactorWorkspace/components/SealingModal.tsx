@@ -115,14 +115,14 @@ export const SealingModal: React.FC<SealingModalProps> = ({
           <div className="p-3 bg-[#EEEBE3] border-l-3 border-[#18312B] text-[11px] text-[#1D2421] space-y-1">
             <div className="flex items-center gap-1.5 font-bold text-[#18312B]">
               <Lock className="w-3.5 h-3.5" />
-              <span>Geri Dönüşsüz Adli Kazıma Standardı</span>
+              <span>Kalıcı Metin ve Ek Alan Temizliği</span>
             </div>
             <p className="text-[10px] text-[#555B56] leading-relaxed">
-              Bu işlem, PDF içerisindeki seçili glif, yazı tipi ve pikselleri fiziksel olarak dosya kodundan siler (True Redaction). Hiçbir üçüncü parti yazılımla geri getirilemez.
+              Bu işlem seçili alanlardaki metni ve alt görsel piksellerini dosyadan kaldırır; ayrıca yorum, form alanı, yer imi, ek dosya, üstveri ve XMP bilgilerini temizler. Kayıt sonrasında otomatik kontrol sonucu ekranda gösterilir.
             </p>
           </div>
 
-          {/* Resmi KVKK İmha Beratı Seçeneği */}
+          {/* Sade İşlem Özeti Sayfası Seçeneği */}
           <label className="flex items-start gap-2.5 p-3 bg-white border border-[rgba(24,49,43,0.15)] cursor-pointer hover:border-[#18312B] transition-colors">
             <input
               type="checkbox"
@@ -132,10 +132,10 @@ export const SealingModal: React.FC<SealingModalProps> = ({
             />
             <div className="text-xs">
               <span className="font-bold text-[#1D2421] block">
-                Belgenin Sonuna Resmi "Adli KVKK İmha Beratı" Sayfası Ekle
+                Belgenin Sonuna "İşlem Özeti" Sayfası Ekle
               </span>
               <span className="text-[10px] text-[#555B56] block mt-0.5">
-                Mahkemeye ve karşı tarafa delil olarak sunulabilir; SHA-256 parmak izi, imha tarihi ve yasal uyumluluk tasdiki içerir.
+                İşlem tarihi, kaynak dosya SHA-256 özeti, kapatılan alan sayısı ve otomatik kontrol sonucunu içerir. Kaynak dosya adı eklenmez.
               </span>
             </div>
           </label>
@@ -159,7 +159,7 @@ export const SealingModal: React.FC<SealingModalProps> = ({
             className="btn-seal px-5 py-2 text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Stamp className="w-4 h-4" />
-            <span>{isSaving ? 'Mühürleniyor...' : 'RESMİ ADLİ MÜHRÜ BAS VE KAYDET'}</span>
+            <span>{isSaving ? 'Kaydediliyor...' : 'Anonimleştir ve Kaydet'}</span>
           </button>
         </div>
       </motion.div>

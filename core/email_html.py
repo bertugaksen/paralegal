@@ -23,6 +23,13 @@ def sanitize_email_html(raw_html: str) -> str:
         cleaned,
         flags=re.IGNORECASE,
     )
+    # Tırnaksız uzak bağlantıları da (src=https://..., href=http://...) engelle
+    cleaned = re.sub(
+        r"""(\b(?:src|href|background|poster)\s*=\s*)(?!["'])(?:https?:|file:|//)[^\s>"']+""",
+        r'\1"#"',
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     cleaned = re.sub(
         r"""url\(\s*["']?\s*(?:https?:|file:|//)[^)]*\)""",
         "none",

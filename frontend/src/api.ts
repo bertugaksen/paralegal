@@ -194,9 +194,13 @@ export const api = {
   ): Promise<{
     entities: RedactionItem[];
     total: number;
+    unlocated_entities?: Array<{ category: string; value: string; page_number: number }>;
+    partial_entities?: Array<{ category: string; value: string; page_number: number }>;
+    scanned_page_indices?: number[];
     is_scanned?: boolean;
     has_text_layer?: boolean;
     total_chars?: number;
+    ner_available?: boolean;
   }> {
     const res = await apiFetch(`${API_BASE}/api/scan-pdf`, {
       method: 'POST',

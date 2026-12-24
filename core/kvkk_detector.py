@@ -1025,7 +1025,7 @@ class KVKKDetector:
         return unique_results
 
     @classmethod
-    def scan_pdf_page(
+    def scan_pdf_page_with_diagnostics(
         cls,
         fitz_page,
         page_index: int,
@@ -1042,11 +1042,20 @@ class KVKKDetector:
         detect_address: bool = True,
         detect_identity: bool = True,
         detect_property: bool = True,
-    ) -> List[KVKKEntity]:
+    ) -> Tuple[List[KVKKEntity], List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """
+        Sayfayı tarar ve ayrıca:
+        - unlocated_items: metinde tespit edilip PDF koordinatı bulunamayan öğeler
+        - partial_items: yalnızca ilk 4 kelimeyle kısmi eşleşen uzun öğeler
+        bilgisini döndürür (sessiz düşürmeyi engeller).
+        """
         page_entities: List[KVKKEntity] = []
+        unlocated_items: List[Dict[str, Any]] = []
+        partial_items: List[Dict[str, Any]] = []
+
         full_text = fitz_page.get_text()
         if not full_text.strip():
-            return page_entities
+            return page_entities, unlocated_items, partial_items
 
         raw_entities = cls.find_entities_in_text(full_text, custom_keywords=custom_keywords)
 
@@ -1079,7 +1088,7 @@ class KVKKDetector:
                 continue
             filtered.append(ent)
 
-        search_cache: Dict[str, list] = {}
+        search_cache: Dict[str, Tuple[list, bool]] = {}
         seen_coords: set = set()
 
         for ent in filtered:
@@ -1088,16 +1097,14 @@ class KVKKDetector:
                 continue
 
             if val not in search_cache:
+                is_partial = False
                 rects = fitz_page.search_for(val)
-                # Tam eşleşmediyse boşlukları normalize edip tekrar dene
                 if not rects:
                     simplified = " ".join(val.split())
                     rects = fitz_page.search_for(simplified)
-                # Kesme işaretli ek varsa kök kelimeyi ara
                 if not rects and "'" in val:
                     root = val.split("'")[0]
                     rects = fitz_page.search_for(root)
-                # Adres gibi çok satırlı veya uzun metinlerde her satırı ayrı ayrı ara
                 if not rects and "\n" in val:
                     for lp in val.splitlines():
                         lp_s = " ".join(lp.split())
@@ -1108,13 +1115,29 @@ class KVKKDetector:
                         p_clean = " ".join(part.split())
                         if len(p_clean) >= 4:
                             rects.extend(fitz_page.search_for(p_clean))
-                # Adres gibi uzun metinlerde ilk parçayı ara
                 if not rects and len(val.split()) > 4:
                     chunk = " ".join(val.split()[:4])
                     rects = fitz_page.search_for(chunk)
-                search_cache[val] = rects
+                    if rects:
+                        is_partial = True
+                search_cache[val] = (rects, is_partial)
             else:
-                rects = search_cache[val]
+                rects, is_partial = search_cache[val]
+
+            if not rects:
+                unlocated_items.append({
+                    "category": ent["category"],
+                    "value": val,
+                    "page_number": page_index,
+                })
+                continue
+
+            if is_partial:
+                partial_items.append({
+                    "category": ent["category"],
+                    "value": val,
+                    "page_number": page_index,
+                })
 
             for r in rects:
                 coord_key = (round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1))
@@ -1122,7 +1145,6 @@ class KVKKDetector:
                     continue
                 seen_coords.add(coord_key)
 
-                # 2 Kademeli Onay: Tier 1 (>=0.95) -> approved=True, Tier 2 (<0.95) -> approved=False
                 is_tier1 = (ent.get("confidence", 0.9) >= 0.95)
                 entity_approved = ent.get("approved", is_tier1)
 
@@ -1137,4 +1159,42 @@ class KVKKDetector:
                     )
                 )
 
-        return page_entities
+        return page_entities, unlocated_items, partial_items
+
+    @classmethod
+    def scan_pdf_page(
+        cls,
+        fitz_page,
+        page_index: int,
+        custom_keywords: Optional[List[str]] = None,
+        detect_names: bool = True,
+        detect_companies: bool = True,
+        detect_dockets: bool = True,
+        detect_tckn: bool = True,
+        detect_vkn: bool = True,
+        detect_iban: bool = True,
+        detect_phone: bool = True,
+        detect_plate: bool = True,
+        detect_email: bool = True,
+        detect_address: bool = True,
+        detect_identity: bool = True,
+        detect_property: bool = True,
+    ) -> List[KVKKEntity]:
+        entities, _, _ = cls.scan_pdf_page_with_diagnostics(
+            fitz_page,
+            page_index=page_index,
+            custom_keywords=custom_keywords,
+            detect_names=detect_names,
+            detect_companies=detect_companies,
+            detect_dockets=detect_dockets,
+            detect_tckn=detect_tckn,
+            detect_vkn=detect_vkn,
+            detect_iban=detect_iban,
+            detect_phone=detect_phone,
+            detect_plate=detect_plate,
+            detect_email=detect_email,
+            detect_address=detect_address,
+            detect_identity=detect_identity,
+            detect_property=detect_property,
+        )
+        return entities
